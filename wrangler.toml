@@ -8,10 +8,10 @@ crons = ["* * * * *"]
 
 # Bot state (hash of the data, "already sent" markers, game-day map). Create it with:
 #   npx wrangler kv namespace create STATE
-# and paste the id here.
+# and paste the id here (it is not a secret; replace it with your own when you fork).
 [[kv_namespaces]]
 binding = "STATE"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "e3651ae7b9fa4ff6829e720dbfae4327"
 
 # Non-secret settings. Secrets (DISCORD_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_CHANNEL_ID, GITHUB_TOKEN, GITHUB_REPO,
 # PLAYER_MAP) are set with `npx wrangler secret put NAME` and are never stored in this file.
