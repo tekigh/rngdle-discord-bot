@@ -1,0 +1,25 @@
+[
+  {
+    "name": "tabela",
+    "description": "Tabela sezonu (domyślnie bieżącego)",
+    "options": [{ "type": 4, "name": "sezon", "description": "Numer sezonu (archiwum)", "required": false, "min_value": 1 }]
+  },
+  {
+    "name": "dzien",
+    "description": "Wyniki dnia: rzadkość, EP i punkty",
+    "options": [
+      { "type": 4, "name": "numer", "description": "Numer dnia w sezonie (domyślnie ostatni)", "required": false, "min_value": 1 },
+      { "type": 4, "name": "sezon", "description": "Numer sezonu (archiwum)", "required": false, "min_value": 1 }
+    ]
+  },
+  {
+    "name": "sezon",
+    "description": "Stan sezonu i lista wszystkich sezonów",
+    "options": [{ "type": 4, "name": "numer", "description": "Numer sezonu", "required": false, "min_value": 1 }]
+  },
+  {
+    "name": "zasady",
+    "description": "Zasady punktacji sezonu (domyślnie bieżącego)",
+    "options": [{ "type": 4, "name": "sezon", "description": "Numer sezonu (archiwum)", "required": false, "min_value": 1 }]
+  }
+]

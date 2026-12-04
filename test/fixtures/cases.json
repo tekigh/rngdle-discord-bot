@@ -1,0 +1,201 @@
+{
+  "solo-basic": {
+    "config": {
+      "roster": ["KostkaLosu", "Zolty_Kot", "MgłaPoranna", "1337", "Pan Kot 🎲", "Rzutnik"],
+      "winPoints": 50,
+      "quality": { "trash": 5, "terrible": -2, "bad": -1, "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "anomaly": 4,
+                   "mythic": 5, "unheard": 10, "celestial": 20, "divine": 30, "legendary": "WIN" },
+      "placement": { "1": 5, "2": 4, "3": 3, "4": 2, "5": 1, "-2": -1, "-1": -2 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "solo", "teamWinPoints": 50,
+      "teams": [{ "name": "Drużyna 1", "members": [] }, { "name": "Drużyna 2", "members": [] }]
+    },
+    "league": {
+      "season": 3,
+      "days": [
+        { "date": "2026-11-01", "rolls": { "kostkalosu": 16204, "zoltykot": 4100, "MgłaPoranna": 120000, "1337": 16204, "pankot": 1999 } },
+        { "date": "2026-11-02", "rolls": { "rzutnik": 2000, "kostkalosu": 2500, "zoltykot": 3499, "mgłaporanna": 3500, "1337": 600000, "pankot": 10000 } },
+        { "date": "2026-11-03", "rolls": { "zoltykot": 31000, "rzutnik": 900, "kostkalosu": 31000, "nieznany": 99999 }, "skipped": ["Pan_Kot"] }
+      ],
+      "colors": {},
+      "prevDay": null,
+      "archive": [
+        {
+          "season": 2, "result": "🏆 StaryWyga (21 pkt)", "mode": "solo", "teams": [], "teamWinPoints": 20,
+          "rules": { "quality": { "trash": 1, "terrible": 0, "bad": 0, "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "anomaly": 4,
+                                  "mythic": 6, "unheard": 8, "celestial": 12, "divine": 16, "legendary": "WIN" },
+                     "placement": { "1": 3, "2": 2, "-1": -1 }, "notRolled": { "quality": -2, "position": -5 }, "winPoints": 20 },
+          "roster": ["StaryWyga", "kostkalosu", "zoltykot", "rzutnik"],
+          "days": [
+            { "date": "2026-10-20", "rolls": { "starywyga": 600000, "kostkalosu": 40000, "zoltykot": 500 } },
+            { "date": "2026-10-21", "rolls": { "starywyga": 1200000, "kostkalosu": 7000, "zoltykot": 7000, "rzutnik": 11000 } },
+            { "date": "2026-10-22", "rolls": { "starywyga": 3000, "zoltykot": 15000000 } }
+          ]
+        }
+      ]
+    }
+  },
+  "insta-win": {
+    "config": {
+      "roster": ["Alfa", "Bravo", "Charlie", "Delta"],
+      "winPoints": 100,
+      "quality": { "trash": 0, "terrible": 0, "bad": 0, "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "anomaly": 4,
+                   "mythic": 5, "unheard": 10, "celestial": 20, "divine": 30, "legendary": "WIN" },
+      "placement": { "1": 3, "2": 2, "-1": -1 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "solo", "teamWinPoints": 100, "teams": []
+    },
+    "league": {
+      "season": 7,
+      "days": [
+        { "date": "2026-11-10", "rolls": { "alfa": 12000, "bravo": 25000, "charlie": 4000, "delta": 8000 } },
+        { "date": "2026-11-11", "rolls": { "alfa": 55000000, "bravo": 60000000, "charlie": 300 } },
+        { "date": "2026-11-12", "rolls": { "alfa": 1000, "bravo": 2000, "charlie": 3000, "delta": 4000 } },
+        { "date": "2026-11-13", "rolls": { "delta": 70000000 } }
+      ],
+      "archive": []
+    }
+  },
+  "insta-pending": {
+    "config": {
+      "roster": ["Alfa", "Bravo", "Charlie"],
+      "winPoints": 100,
+      "quality": { "common": 0, "rare": 2, "legendary": "WIN" },
+      "placement": { "1": 3, "2": 2, "-1": -1 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "solo"
+    },
+    "league": { "season": 1, "days": [ { "date": "2026-11-20", "rolls": { "bravo": 51000000, "alfa": 12000 } } ], "archive": [] }
+  },
+  "teams": {
+    "config": {
+      "roster": ["Lis", "Wilk", "Sowa", "Jeż", "Borsuk", "Kret", "Żubr"],
+      "winPoints": 50,
+      "quality": { "trash": 5, "terrible": -2, "bad": -1, "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "anomaly": 4,
+                   "mythic": 5, "unheard": 10, "celestial": 20, "divine": 30, "legendary": "WIN" },
+      "placement": { "1": 5, "2": 4, "3": 3, "4": 2, "5": 1, "-2": -1, "-1": -2 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "teams",
+      "teamWinPoints": 30,
+      "teams": [
+        { "name": "Smoki", "members": ["Lis", "WILK", "Kret"] },
+        { "name": "Rakiety", "members": ["sowa", "Jeż", "Lis"] },
+        { "name": "Pioruny", "members": ["Borsuk", "Żubr", "Obcy"] }
+      ]
+    },
+    "league": {
+      "season": 4,
+      "days": [
+        { "date": "2026-11-01", "rolls": { "lis": 120000, "wilk": 35000, "sowa": 21000, "jeż": 15000, "borsuk": 8000, "kret": 2600, "żubr": 1500 } },
+        { "date": "2026-11-02", "rolls": { "lis": 600000, "sowa": 1100000, "jeż": 7000, "borsuk": 40000, "kret": 3600 } },
+        { "date": "2026-11-03", "rolls": { "wilk": 12000000, "lis": 9000, "sowa": 9000, "jeż": 120000, "borsuk": 5000, "kret": 4000, "żubr": 33000 } },
+        { "date": "2026-11-04", "rolls": { "wilk": 1000, "lis": 2000 } }
+      ],
+      "archive": [
+        {
+          "season": 3, "result": "🏆 Stare (12 pkt)", "mode": "teams", "teamWinPoints": 12,
+          "teams": [{ "name": "Stare", "members": ["lis", "wilk"] }, { "name": "Nowe", "members": ["sowa", "jez"] }],
+          "rules": { "quality": { "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "anomaly": 4, "mythic": 5, "legendary": "WIN" },
+                     "placement": { "1": 3, "2": 2, "3": 1, "-1": -1 }, "notRolled": { "quality": -1, "position": "last" }, "winPoints": 40 },
+          "roster": ["lis", "wilk", "sowa", "jez"],
+          "days": [
+            { "date": "2026-10-10", "rolls": { "lis": 22000, "wilk": 11000, "sowa": 7000, "jez": 3600 } },
+            { "date": "2026-10-11", "rolls": { "lis": 120000, "wilk": 25000, "sowa": 7000 } },
+            { "date": "2026-10-12", "rolls": { "lis": 4000, "wilk": 4000, "sowa": 4000, "jez": 4000 } }
+          ]
+        }
+      ]
+    }
+  },
+  "few-rollers": {
+    "config": {
+      "roster": ["Ania", "Bartek", "Celina", "Darek", "Ewa", "Filip", "Gosia", "Hubert"],
+      "winPoints": 15,
+      "quality": { "trash": 1, "terrible": -2, "bad": -1, "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "anomaly": 4,
+                   "mythic": 5, "unheard": 10, "celestial": 20, "divine": 30, "legendary": "WIN" },
+      "placement": { "1": 5, "2": 4, "3": 3, "-3": -1, "-2": -2, "-1": -3 },
+      "notRolled": { "quality": -1, "position": -4 },
+      "mode": "solo"
+    },
+    "league": {
+      "season": 2,
+      "days": [
+        { "date": "2026-11-01", "rolls": { "ania": 11000, "bartek": 3000, "celina": 700 } },
+        { "date": "2026-11-02", "rolls": { "darek": 21000, "ania": 21000, "ewa": 2100, "filip": 2200, "gosia": 2300, "hubert": 2400 } },
+        { "date": "2026-11-03", "rolls": { "ania": 3600, "bartek": 3700, "celina": 3800, "darek": 3900, "ewa": 4000, "filip": 4100, "gosia": 4200, "hubert": 4300 } },
+        { "date": "2026-11-04", "rolls": { "ania": 15000 }, "skipped": ["bartek", "celina", "darek", "ewa", "filip", "gosia", "hubert"] }
+      ],
+      "archive": []
+    }
+  },
+  "small-roster": {
+    "config": {
+      "roster": ["Jeden", "Dwa", "Trzy", "Cztery"],
+      "winPoints": 12,
+      "quality": { "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "legendary": "WIN" },
+      "placement": { "1": 5, "2": 4, "3": 3, "4": 2, "5": 1, "-2": -1, "-1": -2 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "solo"
+    },
+    "league": {
+      "season": 9,
+      "days": [
+        { "date": "2026-11-01", "rolls": { "jeden": 10000, "dwa": 6000, "trzy": 3600, "cztery": 3500 } },
+        { "date": "2026-11-02", "rolls": { "jeden": 20000, "dwa": 20000, "trzy": 20000 } },
+        { "date": "2026-11-03", "rolls": { "dwa": 10000, "jeden": 10000, "trzy": 1, "cztery": 2 } },
+        { "date": "2026-11-04", "rolls": { "cztery": 30000 } }
+      ],
+      "archive": []
+    }
+  },
+  "points-tie": {
+    "config": {
+      "roster": ["Zeta", "Omega", "42", "Beta"],
+      "winPoints": 8,
+      "quality": { "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "legendary": "WIN" },
+      "placement": { "1": 3, "2": 3, "3": 1, "-1": -1 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "solo"
+    },
+    "league": {
+      "season": 1,
+      "days": [
+        { "date": "2026-11-01", "rolls": { "zeta": 20000, "omega": 20000, "42": 20000, "beta": 100 } },
+        { "date": "2026-11-02", "rolls": { "omega": 10000, "zeta": 10000, "42": 10000, "beta": 100 } }
+      ],
+      "archive": []
+    }
+  },
+  "tier-boundaries": {
+    "config": {
+      "roster": ["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G11","G12","G13","G14","G15","G16","G17","G18","G19","G20","G21","G22","G23","G24"],
+      "winPoints": 1000,
+      "quality": { "trash": 5, "terrible": -2, "bad": -1, "common": 0, "uncommon": 1, "rare": 2, "epic": 3, "anomaly": 4,
+                   "mythic": 5, "unheard": 10, "celestial": 20, "divine": 30, "legendary": "WIN" },
+      "placement": { "1": 5, "2": 4, "3": 3, "4": 2, "5": 1, "-2": -1, "-1": -2 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "solo"
+    },
+    "league": {
+      "season": 1,
+      "days": [
+        { "date": "2026-11-01", "rolls": { "g01": 0, "g02": 1999, "g03": 2000, "g04": 2499, "g05": 2500, "g06": 3499, "g07": 3500, "g08": 5999,
+          "g09": 6000, "g10": 9999, "g11": 10000, "g12": 19999, "g13": 20000, "g14": 29999, "g15": 30000, "g16": 99999, "g17": 100000,
+          "g18": 499999, "g19": 500000, "g20": 999999, "g21": 1000000, "g22": 9999999, "g23": 10000000, "g24": 50000000 } },
+        { "date": "2026-11-02", "rolls": { "g01": 50000001, "g02": "2500" } }
+      ],
+      "archive": []
+    }
+  },
+  "empty-season": {
+    "config": {
+      "roster": ["Alfa", "Bravo"],
+      "winPoints": 50,
+      "quality": { "common": 0 },
+      "placement": { "1": 5, "-1": -2 },
+      "notRolled": { "quality": -1, "position": "last" },
+      "mode": "teams", "teamWinPoints": 50, "teams": [{ "name": "Pusta", "members": [] }]
+    },
+    "league": { "season": 5, "days": [], "colors": {}, "prevDay": null, "archive": [] }
+  }
+}

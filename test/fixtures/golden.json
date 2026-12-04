@@ -1,0 +1,4908 @@
+{
+ "solo-basic": {
+  "current": {
+   "totals": {
+    "1337": 21,
+    "kostkalosu": 13,
+    "zoltykot": 12,
+    "mgłaporanna": 13,
+    "pankot": 9,
+    "rzutnik": 1
+   },
+   "teamTotals": [
+    0,
+    0
+   ],
+   "perDayTeam": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "ended": null,
+   "perDay": [
+    [
+     {
+      "key": "mgłaporanna",
+      "ep": 120000,
+      "rank": 1,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 5,
+      "daily": 10
+     },
+     {
+      "key": "1337",
+      "ep": 16204,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 4,
+      "daily": 6
+     },
+     {
+      "key": "kostkalosu",
+      "ep": 16204,
+      "rank": 3,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 3,
+      "daily": 5
+     },
+     {
+      "key": "zoltykot",
+      "ep": 4100,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     },
+     {
+      "key": "pankot",
+      "ep": 1999,
+      "rank": 5,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 1,
+      "daily": 6
+     },
+     {
+      "key": "rzutnik",
+      "ep": null,
+      "rank": 6,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ],
+    [
+     {
+      "key": "1337",
+      "ep": 600000,
+      "rank": 1,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 5,
+      "daily": 15
+     },
+     {
+      "key": "pankot",
+      "ep": 10000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 4,
+      "daily": 6
+     },
+     {
+      "key": "mgłaporanna",
+      "ep": 3500,
+      "rank": 3,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "zoltykot",
+      "ep": 3499,
+      "rank": 4,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 2,
+      "daily": 1
+     },
+     {
+      "key": "kostkalosu",
+      "ep": 2500,
+      "rank": 5,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 1,
+      "daily": 0
+     },
+     {
+      "key": "rzutnik",
+      "ep": 2000,
+      "rank": 6,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": -2,
+      "daily": -4
+     }
+    ],
+    [
+     {
+      "key": "zoltykot",
+      "ep": 31000,
+      "rank": 1,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 5,
+      "daily": 9
+     },
+     {
+      "key": "kostkalosu",
+      "ep": 31000,
+      "rank": 2,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 4,
+      "daily": 8
+     },
+     {
+      "key": "rzutnik",
+      "ep": 900,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 3,
+      "daily": 8
+     },
+     {
+      "key": "pankot",
+      "ep": null,
+      "rank": 6,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "1337",
+     21
+    ],
+    [
+     "kostkalosu",
+     13
+    ],
+    [
+     "mgłaporanna",
+     13
+    ],
+    [
+     "zoltykot",
+     12
+    ],
+    [
+     "pankot",
+     9
+    ],
+    [
+     "rzutnik",
+     1
+    ]
+   ],
+   "teams": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  "currentFinal": {
+   "totals": {
+    "1337": 18,
+    "kostkalosu": 13,
+    "zoltykot": 12,
+    "mgłaporanna": 10,
+    "pankot": 9,
+    "rzutnik": 1
+   },
+   "teamTotals": [
+    0,
+    0
+   ],
+   "perDayTeam": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "ended": null,
+   "perDay": [
+    [
+     {
+      "key": "mgłaporanna",
+      "ep": 120000,
+      "rank": 1,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 5,
+      "daily": 10
+     },
+     {
+      "key": "1337",
+      "ep": 16204,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 4,
+      "daily": 6
+     },
+     {
+      "key": "kostkalosu",
+      "ep": 16204,
+      "rank": 3,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 3,
+      "daily": 5
+     },
+     {
+      "key": "zoltykot",
+      "ep": 4100,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     },
+     {
+      "key": "pankot",
+      "ep": 1999,
+      "rank": 5,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 1,
+      "daily": 6
+     },
+     {
+      "key": "rzutnik",
+      "ep": null,
+      "rank": 6,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ],
+    [
+     {
+      "key": "1337",
+      "ep": 600000,
+      "rank": 1,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 5,
+      "daily": 15
+     },
+     {
+      "key": "pankot",
+      "ep": 10000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 4,
+      "daily": 6
+     },
+     {
+      "key": "mgłaporanna",
+      "ep": 3500,
+      "rank": 3,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "zoltykot",
+      "ep": 3499,
+      "rank": 4,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 2,
+      "daily": 1
+     },
+     {
+      "key": "kostkalosu",
+      "ep": 2500,
+      "rank": 5,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 1,
+      "daily": 0
+     },
+     {
+      "key": "rzutnik",
+      "ep": 2000,
+      "rank": 6,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": -2,
+      "daily": -4
+     }
+    ],
+    [
+     {
+      "key": "zoltykot",
+      "ep": 31000,
+      "rank": 1,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 5,
+      "daily": 9
+     },
+     {
+      "key": "kostkalosu",
+      "ep": 31000,
+      "rank": 2,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 4,
+      "daily": 8
+     },
+     {
+      "key": "rzutnik",
+      "ep": 900,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 3,
+      "daily": 8
+     },
+     {
+      "key": "mgłaporanna",
+      "ep": null,
+      "rank": 6,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "1337",
+      "ep": null,
+      "rank": 6,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "pankot",
+      "ep": null,
+      "rank": 6,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "1337",
+     18
+    ],
+    [
+     "kostkalosu",
+     13
+    ],
+    [
+     "zoltykot",
+     12
+    ],
+    [
+     "mgłaporanna",
+     10
+    ],
+    [
+     "pankot",
+     9
+    ],
+    [
+     "rzutnik",
+     1
+    ]
+   ],
+   "teams": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  "archive": [
+   {
+    "totals": {
+     "starywyga": 26,
+     "kostkalosu": 7,
+     "zoltykot": 1,
+     "rzutnik": -3
+    },
+    "teamTotals": [],
+    "perDayTeam": [
+     [],
+     [],
+     []
+    ],
+    "ended": {
+     "type": "points",
+     "key": "starywyga",
+     "team": null,
+     "day": 1
+    },
+    "perDay": [
+     [
+      {
+       "key": "starywyga",
+       "ep": 600000,
+       "rank": 1,
+       "tier": "unheard",
+       "win": false,
+       "missed": false,
+       "quality": 8,
+       "position": 3,
+       "daily": 11
+      },
+      {
+       "key": "kostkalosu",
+       "ep": 40000,
+       "rank": 2,
+       "tier": "anomaly",
+       "win": false,
+       "missed": false,
+       "quality": 4,
+       "position": 2,
+       "daily": 6
+      },
+      {
+       "key": "zoltykot",
+       "ep": 500,
+       "rank": 3,
+       "tier": "trash",
+       "win": false,
+       "missed": false,
+       "quality": 1,
+       "position": 0,
+       "daily": 1
+      },
+      {
+       "key": "rzutnik",
+       "ep": null,
+       "rank": 4,
+       "tier": null,
+       "win": false,
+       "missed": true,
+       "quality": -2,
+       "position": -5,
+       "daily": -7
+      }
+     ],
+     [
+      {
+       "key": "starywyga",
+       "ep": 1200000,
+       "rank": 1,
+       "tier": "celestial",
+       "win": false,
+       "missed": false,
+       "quality": 12,
+       "position": 3,
+       "daily": 15
+      },
+      {
+       "key": "rzutnik",
+       "ep": 11000,
+       "rank": 2,
+       "tier": "rare",
+       "win": false,
+       "missed": false,
+       "quality": 2,
+       "position": 2,
+       "daily": 4
+      },
+      {
+       "key": "kostkalosu",
+       "ep": 7000,
+       "rank": 3,
+       "tier": "uncommon",
+       "win": false,
+       "missed": false,
+       "quality": 1,
+       "position": 0,
+       "daily": 1
+      },
+      {
+       "key": "zoltykot",
+       "ep": 7000,
+       "rank": 4,
+       "tier": "uncommon",
+       "win": false,
+       "missed": false,
+       "quality": 1,
+       "position": -1,
+       "daily": 0
+      }
+     ],
+     [
+      {
+       "key": "zoltykot",
+       "ep": 15000000,
+       "rank": 1,
+       "tier": "divine",
+       "win": false,
+       "missed": false,
+       "quality": 16,
+       "position": 3,
+       "daily": 19
+      },
+      {
+       "key": "starywyga",
+       "ep": 3000,
+       "rank": 2,
+       "tier": "bad",
+       "win": false,
+       "missed": false,
+       "quality": 0,
+       "position": 2,
+       "daily": 2
+      },
+      {
+       "key": "kostkalosu",
+       "ep": null,
+       "rank": 4,
+       "tier": null,
+       "win": false,
+       "missed": true,
+       "quality": -2,
+       "position": -5,
+       "daily": -7
+      },
+      {
+       "key": "rzutnik",
+       "ep": null,
+       "rank": 4,
+       "tier": null,
+       "win": false,
+       "missed": true,
+       "quality": -2,
+       "position": -5,
+       "daily": -7
+      }
+     ]
+    ],
+    "standings": [
+     [
+      "starywyga",
+      26
+     ],
+     [
+      "kostkalosu",
+      7
+     ],
+     [
+      "zoltykot",
+      1
+     ],
+     [
+      "rzutnik",
+      -3
+     ]
+    ],
+    "teams": []
+   }
+  ]
+ },
+ "insta-win": {
+  "current": {
+   "totals": {
+    "alfa": 6,
+    "bravo": 9,
+    "charlie": -1,
+    "delta": -1
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "ended": {
+    "type": "insta",
+    "key": "bravo",
+    "team": null,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "bravo",
+      "ep": 25000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "alfa",
+      "ep": 12000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 2,
+      "daily": 4
+     },
+     {
+      "key": "delta",
+      "ep": 8000,
+      "rank": 3,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 0,
+      "daily": 1
+     },
+     {
+      "key": "charlie",
+      "ep": 4000,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ],
+    [
+     {
+      "key": "bravo",
+      "ep": 60000000,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "alfa",
+      "ep": 55000000,
+      "rank": 2,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     },
+     {
+      "key": "charlie",
+      "ep": 300,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "delta",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     }
+    ],
+    [
+     {
+      "key": "delta",
+      "ep": 4000,
+      "rank": 1,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "charlie",
+      "ep": 3000,
+      "rank": 2,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     },
+     {
+      "key": "bravo",
+      "ep": 2000,
+      "rank": 3,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "alfa",
+      "ep": 1000,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ],
+    [
+     {
+      "key": "delta",
+      "ep": 70000000,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "bravo",
+     9
+    ],
+    [
+     "alfa",
+     6
+    ],
+    [
+     "delta",
+     -1
+    ],
+    [
+     "charlie",
+     -1
+    ]
+   ],
+   "teams": []
+  },
+  "currentFinal": {
+   "totals": {
+    "alfa": 6,
+    "bravo": 9,
+    "charlie": -1,
+    "delta": -1
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "ended": {
+    "type": "insta",
+    "key": "bravo",
+    "team": null,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "bravo",
+      "ep": 25000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "alfa",
+      "ep": 12000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 2,
+      "daily": 4
+     },
+     {
+      "key": "delta",
+      "ep": 8000,
+      "rank": 3,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 0,
+      "daily": 1
+     },
+     {
+      "key": "charlie",
+      "ep": 4000,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ],
+    [
+     {
+      "key": "bravo",
+      "ep": 60000000,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "alfa",
+      "ep": 55000000,
+      "rank": 2,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     },
+     {
+      "key": "charlie",
+      "ep": 300,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "delta",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     }
+    ],
+    [
+     {
+      "key": "delta",
+      "ep": 4000,
+      "rank": 1,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "charlie",
+      "ep": 3000,
+      "rank": 2,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     },
+     {
+      "key": "bravo",
+      "ep": 2000,
+      "rank": 3,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "alfa",
+      "ep": 1000,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ],
+    [
+     {
+      "key": "delta",
+      "ep": 70000000,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "alfa",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     },
+     {
+      "key": "bravo",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     },
+     {
+      "key": "charlie",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "bravo",
+     9
+    ],
+    [
+     "alfa",
+     6
+    ],
+    [
+     "delta",
+     -1
+    ],
+    [
+     "charlie",
+     -1
+    ]
+   ],
+   "teams": []
+  },
+  "archive": []
+ },
+ "insta-pending": {
+  "current": {
+   "totals": {
+    "alfa": 4,
+    "bravo": 3,
+    "charlie": 0
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    []
+   ],
+   "ended": null,
+   "perDay": [
+    [
+     {
+      "key": "bravo",
+      "ep": 51000000,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "alfa",
+      "ep": 12000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 2,
+      "daily": 4
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "alfa",
+     4
+    ],
+    [
+     "bravo",
+     3
+    ],
+    [
+     "charlie",
+     0
+    ]
+   ],
+   "teams": []
+  },
+  "currentFinal": {
+   "totals": {
+    "alfa": 4,
+    "bravo": 3,
+    "charlie": -2
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    []
+   ],
+   "ended": {
+    "type": "insta",
+    "key": "bravo",
+    "team": null,
+    "day": 0
+   },
+   "perDay": [
+    [
+     {
+      "key": "bravo",
+      "ep": 51000000,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "alfa",
+      "ep": 12000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 2,
+      "daily": 4
+     },
+     {
+      "key": "charlie",
+      "ep": null,
+      "rank": 3,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "bravo",
+     3
+    ],
+    [
+     "alfa",
+     4
+    ],
+    [
+     "charlie",
+     -2
+    ]
+   ],
+   "teams": []
+  },
+  "archive": []
+ },
+ "teams": {
+  "current": {
+   "totals": {
+    "lis": 24,
+    "wilk": 5,
+    "sowa": 31,
+    "jeż": 7,
+    "borsuk": 9,
+    "kret": -1,
+    "żubr": 0
+   },
+   "teamTotals": [
+    28,
+    38,
+    9
+   ],
+   "perDayTeam": [
+    [
+     16,
+     10,
+     5
+    ],
+    [
+     12,
+     28,
+     4
+    ],
+    [
+     36,
+     11,
+     6
+    ],
+    [
+     12,
+     0,
+     0
+    ]
+   ],
+   "ended": {
+    "type": "points",
+    "key": null,
+    "team": 1,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "lis",
+      "ep": 120000,
+      "rank": 1,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 5,
+      "daily": 10
+     },
+     {
+      "key": "wilk",
+      "ep": 35000,
+      "rank": 2,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 4,
+      "daily": 8
+     },
+     {
+      "key": "sowa",
+      "ep": 21000,
+      "rank": 3,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "jeż",
+      "ep": 15000,
+      "rank": 4,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 2,
+      "daily": 4
+     },
+     {
+      "key": "borsuk",
+      "ep": 8000,
+      "rank": 5,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 1,
+      "daily": 2
+     },
+     {
+      "key": "kret",
+      "ep": 2600,
+      "rank": 6,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     },
+     {
+      "key": "żubr",
+      "ep": 1500,
+      "rank": 7,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": -2,
+      "daily": 3
+     }
+    ],
+    [
+     {
+      "key": "sowa",
+      "ep": 1100000,
+      "rank": 1,
+      "tier": "celestial",
+      "win": false,
+      "missed": false,
+      "quality": 20,
+      "position": 5,
+      "daily": 25
+     },
+     {
+      "key": "lis",
+      "ep": 600000,
+      "rank": 2,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 4,
+      "daily": 14
+     },
+     {
+      "key": "borsuk",
+      "ep": 40000,
+      "rank": 3,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 3,
+      "daily": 7
+     },
+     {
+      "key": "jeż",
+      "ep": 7000,
+      "rank": 4,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 2,
+      "daily": 3
+     },
+     {
+      "key": "kret",
+      "ep": 3600,
+      "rank": 5,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 1,
+      "daily": 1
+     },
+     {
+      "key": "wilk",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "żubr",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ],
+    [
+     {
+      "key": "wilk",
+      "ep": 12000000,
+      "rank": 1,
+      "tier": "divine",
+      "win": false,
+      "missed": false,
+      "quality": 30,
+      "position": 5,
+      "daily": 35
+     },
+     {
+      "key": "jeż",
+      "ep": 120000,
+      "rank": 2,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 4,
+      "daily": 9
+     },
+     {
+      "key": "żubr",
+      "ep": 33000,
+      "rank": 3,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 3,
+      "daily": 7
+     },
+     {
+      "key": "lis",
+      "ep": 9000,
+      "rank": 4,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 2,
+      "daily": 3
+     },
+     {
+      "key": "sowa",
+      "ep": 9000,
+      "rank": 5,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 1,
+      "daily": 2
+     },
+     {
+      "key": "borsuk",
+      "ep": 5000,
+      "rank": 6,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     },
+     {
+      "key": "kret",
+      "ep": 4000,
+      "rank": 7,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -2,
+      "daily": -2
+     }
+    ],
+    [
+     {
+      "key": "lis",
+      "ep": 2000,
+      "rank": 1,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 5,
+      "daily": 3
+     },
+     {
+      "key": "wilk",
+      "ep": 1000,
+      "rank": 2,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 4,
+      "daily": 9
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "sowa",
+     31
+    ],
+    [
+     "lis",
+     24
+    ],
+    [
+     "borsuk",
+     9
+    ],
+    [
+     "jeż",
+     7
+    ],
+    [
+     "wilk",
+     5
+    ],
+    [
+     "żubr",
+     0
+    ],
+    [
+     "kret",
+     -1
+    ]
+   ],
+   "teams": [
+    [
+     1,
+     38
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     2,
+     9
+    ]
+   ]
+  },
+  "currentFinal": {
+   "totals": {
+    "lis": 24,
+    "wilk": 5,
+    "sowa": 31,
+    "jeż": 7,
+    "borsuk": 9,
+    "kret": -1,
+    "żubr": 0
+   },
+   "teamTotals": [
+    28,
+    38,
+    9
+   ],
+   "perDayTeam": [
+    [
+     16,
+     10,
+     5
+    ],
+    [
+     12,
+     28,
+     4
+    ],
+    [
+     36,
+     11,
+     6
+    ],
+    [
+     9,
+     -6,
+     -6
+    ]
+   ],
+   "ended": {
+    "type": "points",
+    "key": null,
+    "team": 1,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "lis",
+      "ep": 120000,
+      "rank": 1,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 5,
+      "daily": 10
+     },
+     {
+      "key": "wilk",
+      "ep": 35000,
+      "rank": 2,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 4,
+      "daily": 8
+     },
+     {
+      "key": "sowa",
+      "ep": 21000,
+      "rank": 3,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "jeż",
+      "ep": 15000,
+      "rank": 4,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 2,
+      "daily": 4
+     },
+     {
+      "key": "borsuk",
+      "ep": 8000,
+      "rank": 5,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 1,
+      "daily": 2
+     },
+     {
+      "key": "kret",
+      "ep": 2600,
+      "rank": 6,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": -1,
+      "daily": -2
+     },
+     {
+      "key": "żubr",
+      "ep": 1500,
+      "rank": 7,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": -2,
+      "daily": 3
+     }
+    ],
+    [
+     {
+      "key": "sowa",
+      "ep": 1100000,
+      "rank": 1,
+      "tier": "celestial",
+      "win": false,
+      "missed": false,
+      "quality": 20,
+      "position": 5,
+      "daily": 25
+     },
+     {
+      "key": "lis",
+      "ep": 600000,
+      "rank": 2,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 4,
+      "daily": 14
+     },
+     {
+      "key": "borsuk",
+      "ep": 40000,
+      "rank": 3,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 3,
+      "daily": 7
+     },
+     {
+      "key": "jeż",
+      "ep": 7000,
+      "rank": 4,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 2,
+      "daily": 3
+     },
+     {
+      "key": "kret",
+      "ep": 3600,
+      "rank": 5,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 1,
+      "daily": 1
+     },
+     {
+      "key": "wilk",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "żubr",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ],
+    [
+     {
+      "key": "wilk",
+      "ep": 12000000,
+      "rank": 1,
+      "tier": "divine",
+      "win": false,
+      "missed": false,
+      "quality": 30,
+      "position": 5,
+      "daily": 35
+     },
+     {
+      "key": "jeż",
+      "ep": 120000,
+      "rank": 2,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 4,
+      "daily": 9
+     },
+     {
+      "key": "żubr",
+      "ep": 33000,
+      "rank": 3,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 3,
+      "daily": 7
+     },
+     {
+      "key": "lis",
+      "ep": 9000,
+      "rank": 4,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 2,
+      "daily": 3
+     },
+     {
+      "key": "sowa",
+      "ep": 9000,
+      "rank": 5,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 1,
+      "daily": 2
+     },
+     {
+      "key": "borsuk",
+      "ep": 5000,
+      "rank": 6,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     },
+     {
+      "key": "kret",
+      "ep": 4000,
+      "rank": 7,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -2,
+      "daily": -2
+     }
+    ],
+    [
+     {
+      "key": "lis",
+      "ep": 2000,
+      "rank": 1,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 5,
+      "daily": 3
+     },
+     {
+      "key": "wilk",
+      "ep": 1000,
+      "rank": 2,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 4,
+      "daily": 9
+     },
+     {
+      "key": "sowa",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "jeż",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "borsuk",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "kret",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "żubr",
+      "ep": null,
+      "rank": 7,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "sowa",
+     31
+    ],
+    [
+     "lis",
+     24
+    ],
+    [
+     "borsuk",
+     9
+    ],
+    [
+     "jeż",
+     7
+    ],
+    [
+     "wilk",
+     5
+    ],
+    [
+     "żubr",
+     0
+    ],
+    [
+     "kret",
+     -1
+    ]
+   ],
+   "teams": [
+    [
+     1,
+     38
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     2,
+     9
+    ]
+   ]
+  },
+  "archive": [
+   {
+    "totals": {
+     "lis": 14,
+     "wilk": 9,
+     "sowa": 4,
+     "jez": -3
+    },
+    "teamTotals": [
+     23,
+     1
+    ],
+    "perDayTeam": [
+     [
+      10,
+      1
+     ],
+     [
+      13,
+      0
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "ended": {
+     "type": "points",
+     "key": null,
+     "team": 0,
+     "day": 1
+    },
+    "perDay": [
+     [
+      {
+       "key": "lis",
+       "ep": 22000,
+       "rank": 1,
+       "tier": "epic",
+       "win": false,
+       "missed": false,
+       "quality": 3,
+       "position": 3,
+       "daily": 6
+      },
+      {
+       "key": "wilk",
+       "ep": 11000,
+       "rank": 2,
+       "tier": "rare",
+       "win": false,
+       "missed": false,
+       "quality": 2,
+       "position": 2,
+       "daily": 4
+      },
+      {
+       "key": "sowa",
+       "ep": 7000,
+       "rank": 3,
+       "tier": "uncommon",
+       "win": false,
+       "missed": false,
+       "quality": 1,
+       "position": 1,
+       "daily": 2
+      },
+      {
+       "key": "jez",
+       "ep": 3600,
+       "rank": 4,
+       "tier": "common",
+       "win": false,
+       "missed": false,
+       "quality": 0,
+       "position": -1,
+       "daily": -1
+      }
+     ],
+     [
+      {
+       "key": "lis",
+       "ep": 120000,
+       "rank": 1,
+       "tier": "mythic",
+       "win": false,
+       "missed": false,
+       "quality": 5,
+       "position": 3,
+       "daily": 8
+      },
+      {
+       "key": "wilk",
+       "ep": 25000,
+       "rank": 2,
+       "tier": "epic",
+       "win": false,
+       "missed": false,
+       "quality": 3,
+       "position": 2,
+       "daily": 5
+      },
+      {
+       "key": "sowa",
+       "ep": 7000,
+       "rank": 3,
+       "tier": "uncommon",
+       "win": false,
+       "missed": false,
+       "quality": 1,
+       "position": 1,
+       "daily": 2
+      },
+      {
+       "key": "jez",
+       "ep": null,
+       "rank": 4,
+       "tier": null,
+       "win": false,
+       "missed": true,
+       "quality": -1,
+       "position": -1,
+       "daily": -2
+      }
+     ],
+     [
+      {
+       "key": "lis",
+       "ep": 4000,
+       "rank": 1,
+       "tier": "common",
+       "win": false,
+       "missed": false,
+       "quality": 0,
+       "position": 3,
+       "daily": 3
+      },
+      {
+       "key": "wilk",
+       "ep": 4000,
+       "rank": 2,
+       "tier": "common",
+       "win": false,
+       "missed": false,
+       "quality": 0,
+       "position": 2,
+       "daily": 2
+      },
+      {
+       "key": "sowa",
+       "ep": 4000,
+       "rank": 3,
+       "tier": "common",
+       "win": false,
+       "missed": false,
+       "quality": 0,
+       "position": 1,
+       "daily": 1
+      },
+      {
+       "key": "jez",
+       "ep": 4000,
+       "rank": 4,
+       "tier": "common",
+       "win": false,
+       "missed": false,
+       "quality": 0,
+       "position": -1,
+       "daily": -1
+      }
+     ]
+    ],
+    "standings": [
+     [
+      "lis",
+      14
+     ],
+     [
+      "wilk",
+      9
+     ],
+     [
+      "sowa",
+      4
+     ],
+     [
+      "jez",
+      -3
+     ]
+    ],
+    "teams": [
+     [
+      0,
+      23
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "few-rollers": {
+  "current": {
+   "totals": {
+    "ania": 18,
+    "bartek": -9,
+    "celina": -7,
+    "darek": -2,
+    "ewa": -13,
+    "filip": -9,
+    "gosia": -8,
+    "hubert": -4
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "ended": {
+    "type": "points",
+    "key": "ania",
+    "team": null,
+    "day": 3
+   },
+   "perDay": [
+    [
+     {
+      "key": "ania",
+      "ep": 11000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "bartek",
+      "ep": 3000,
+      "rank": 2,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 4,
+      "daily": 3
+     },
+     {
+      "key": "celina",
+      "ep": 700,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 3,
+      "daily": 4
+     },
+     {
+      "key": "darek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "ewa",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "filip",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "gosia",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "hubert",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     }
+    ],
+    [
+     {
+      "key": "darek",
+      "ep": 21000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 5,
+      "daily": 8
+     },
+     {
+      "key": "ania",
+      "ep": 21000,
+      "rank": 2,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 4,
+      "daily": 7
+     },
+     {
+      "key": "hubert",
+      "ep": 2400,
+      "rank": 3,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 3,
+      "daily": 1
+     },
+     {
+      "key": "gosia",
+      "ep": 2300,
+      "rank": 4,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "filip",
+      "ep": 2200,
+      "rank": 5,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "ewa",
+      "ep": 2100,
+      "rank": 6,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": -1,
+      "daily": -3
+     },
+     {
+      "key": "bartek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "celina",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     }
+    ],
+    [
+     {
+      "key": "hubert",
+      "ep": 4300,
+      "rank": 1,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 5,
+      "daily": 5
+     },
+     {
+      "key": "gosia",
+      "ep": 4200,
+      "rank": 2,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 4,
+      "daily": 4
+     },
+     {
+      "key": "filip",
+      "ep": 4100,
+      "rank": 3,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "ewa",
+      "ep": 4000,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "darek",
+      "ep": 3900,
+      "rank": 5,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "celina",
+      "ep": 3800,
+      "rank": 6,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     },
+     {
+      "key": "bartek",
+      "ep": 3700,
+      "rank": 7,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -2,
+      "daily": -2
+     },
+     {
+      "key": "ania",
+      "ep": 3600,
+      "rank": 8,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -3,
+      "daily": -3
+     }
+    ],
+    [
+     {
+      "key": "ania",
+      "ep": 15000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "bartek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "celina",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "darek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "ewa",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "filip",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "gosia",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "hubert",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "ania",
+     18
+    ],
+    [
+     "darek",
+     -2
+    ],
+    [
+     "hubert",
+     -4
+    ],
+    [
+     "celina",
+     -7
+    ],
+    [
+     "gosia",
+     -8
+    ],
+    [
+     "bartek",
+     -9
+    ],
+    [
+     "filip",
+     -9
+    ],
+    [
+     "ewa",
+     -13
+    ]
+   ],
+   "teams": []
+  },
+  "currentFinal": {
+   "totals": {
+    "ania": 18,
+    "bartek": -9,
+    "celina": -7,
+    "darek": -2,
+    "ewa": -13,
+    "filip": -9,
+    "gosia": -8,
+    "hubert": -4
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "ended": {
+    "type": "points",
+    "key": "ania",
+    "team": null,
+    "day": 3
+   },
+   "perDay": [
+    [
+     {
+      "key": "ania",
+      "ep": 11000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "bartek",
+      "ep": 3000,
+      "rank": 2,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 4,
+      "daily": 3
+     },
+     {
+      "key": "celina",
+      "ep": 700,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 3,
+      "daily": 4
+     },
+     {
+      "key": "darek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "ewa",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "filip",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "gosia",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "hubert",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     }
+    ],
+    [
+     {
+      "key": "darek",
+      "ep": 21000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 5,
+      "daily": 8
+     },
+     {
+      "key": "ania",
+      "ep": 21000,
+      "rank": 2,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 4,
+      "daily": 7
+     },
+     {
+      "key": "hubert",
+      "ep": 2400,
+      "rank": 3,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 3,
+      "daily": 1
+     },
+     {
+      "key": "gosia",
+      "ep": 2300,
+      "rank": 4,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "filip",
+      "ep": 2200,
+      "rank": 5,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "ewa",
+      "ep": 2100,
+      "rank": 6,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": -1,
+      "daily": -3
+     },
+     {
+      "key": "bartek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "celina",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     }
+    ],
+    [
+     {
+      "key": "hubert",
+      "ep": 4300,
+      "rank": 1,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 5,
+      "daily": 5
+     },
+     {
+      "key": "gosia",
+      "ep": 4200,
+      "rank": 2,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 4,
+      "daily": 4
+     },
+     {
+      "key": "filip",
+      "ep": 4100,
+      "rank": 3,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "ewa",
+      "ep": 4000,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "darek",
+      "ep": 3900,
+      "rank": 5,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "celina",
+      "ep": 3800,
+      "rank": 6,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     },
+     {
+      "key": "bartek",
+      "ep": 3700,
+      "rank": 7,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -2,
+      "daily": -2
+     },
+     {
+      "key": "ania",
+      "ep": 3600,
+      "rank": 8,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -3,
+      "daily": -3
+     }
+    ],
+    [
+     {
+      "key": "ania",
+      "ep": 15000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "bartek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "celina",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "darek",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "ewa",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "filip",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "gosia",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     },
+     {
+      "key": "hubert",
+      "ep": null,
+      "rank": 8,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -4,
+      "daily": -5
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "ania",
+     18
+    ],
+    [
+     "darek",
+     -2
+    ],
+    [
+     "hubert",
+     -4
+    ],
+    [
+     "celina",
+     -7
+    ],
+    [
+     "gosia",
+     -8
+    ],
+    [
+     "bartek",
+     -9
+    ],
+    [
+     "filip",
+     -9
+    ],
+    [
+     "ewa",
+     -13
+    ]
+   ],
+   "teams": []
+  },
+  "archive": []
+ },
+ "small-roster": {
+  "current": {
+   "totals": {
+    "jeden": 15,
+    "dwa": 12,
+    "trzy": 9,
+    "cztery": 3
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "ended": {
+    "type": "points",
+    "key": "jeden",
+    "team": null,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "jeden",
+      "ep": 10000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "dwa",
+      "ep": 6000,
+      "rank": 2,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 4,
+      "daily": 5
+     },
+     {
+      "key": "trzy",
+      "ep": 3600,
+      "rank": 3,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "cztery",
+      "ep": 3500,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     }
+    ],
+    [
+     {
+      "key": "jeden",
+      "ep": 20000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 5,
+      "daily": 8
+     },
+     {
+      "key": "dwa",
+      "ep": 20000,
+      "rank": 2,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 4,
+      "daily": 7
+     },
+     {
+      "key": "trzy",
+      "ep": 20000,
+      "rank": 3,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "cztery",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": 2,
+      "daily": 1
+     }
+    ],
+    [
+     {
+      "key": "dwa",
+      "ep": 10000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "jeden",
+      "ep": 10000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 4,
+      "daily": 6
+     },
+     {
+      "key": "cztery",
+      "ep": 2,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "trzy",
+      "ep": 1,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     }
+    ],
+    [
+     {
+      "key": "cztery",
+      "ep": 30000,
+      "rank": 1,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 5,
+      "daily": 5
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "jeden",
+     15
+    ],
+    [
+     "dwa",
+     12
+    ],
+    [
+     "trzy",
+     9
+    ],
+    [
+     "cztery",
+     3
+    ]
+   ],
+   "teams": []
+  },
+  "currentFinal": {
+   "totals": {
+    "jeden": 15,
+    "dwa": 12,
+    "trzy": 9,
+    "cztery": 3
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "ended": {
+    "type": "points",
+    "key": "jeden",
+    "team": null,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "jeden",
+      "ep": 10000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "dwa",
+      "ep": 6000,
+      "rank": 2,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 4,
+      "daily": 5
+     },
+     {
+      "key": "trzy",
+      "ep": 3600,
+      "rank": 3,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "cztery",
+      "ep": 3500,
+      "rank": 4,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     }
+    ],
+    [
+     {
+      "key": "jeden",
+      "ep": 20000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 5,
+      "daily": 8
+     },
+     {
+      "key": "dwa",
+      "ep": 20000,
+      "rank": 2,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 4,
+      "daily": 7
+     },
+     {
+      "key": "trzy",
+      "ep": 20000,
+      "rank": 3,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "cztery",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": 2,
+      "daily": 1
+     }
+    ],
+    [
+     {
+      "key": "dwa",
+      "ep": 10000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 5,
+      "daily": 7
+     },
+     {
+      "key": "jeden",
+      "ep": 10000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 4,
+      "daily": 6
+     },
+     {
+      "key": "cztery",
+      "ep": 2,
+      "rank": 3,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 3,
+      "daily": 3
+     },
+     {
+      "key": "trzy",
+      "ep": 1,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 2,
+      "daily": 2
+     }
+    ],
+    [
+     {
+      "key": "cztery",
+      "ep": 30000,
+      "rank": 1,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 5,
+      "daily": 5
+     },
+     {
+      "key": "jeden",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": 2,
+      "daily": 1
+     },
+     {
+      "key": "dwa",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": 2,
+      "daily": 1
+     },
+     {
+      "key": "trzy",
+      "ep": null,
+      "rank": 4,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": 2,
+      "daily": 1
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "jeden",
+     15
+    ],
+    [
+     "dwa",
+     12
+    ],
+    [
+     "trzy",
+     9
+    ],
+    [
+     "cztery",
+     3
+    ]
+   ],
+   "teams": []
+  },
+  "archive": []
+ },
+ "points-tie": {
+  "current": {
+   "totals": {
+    "42": 11,
+    "zeta": 9,
+    "omega": 9,
+    "beta": -2
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    []
+   ],
+   "ended": {
+    "type": "points",
+    "key": "42",
+    "team": null,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "42",
+      "ep": 20000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "zeta",
+      "ep": 20000,
+      "rank": 2,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "omega",
+      "ep": 20000,
+      "rank": 3,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 1,
+      "daily": 4
+     },
+     {
+      "key": "beta",
+      "ep": 100,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ],
+    [
+     {
+      "key": "42",
+      "ep": 10000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 3,
+      "daily": 5
+     },
+     {
+      "key": "omega",
+      "ep": 10000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 3,
+      "daily": 5
+     },
+     {
+      "key": "zeta",
+      "ep": 10000,
+      "rank": 3,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 1,
+      "daily": 3
+     },
+     {
+      "key": "beta",
+      "ep": 100,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "42",
+     11
+    ],
+    [
+     "omega",
+     9
+    ],
+    [
+     "zeta",
+     9
+    ],
+    [
+     "beta",
+     -2
+    ]
+   ],
+   "teams": []
+  },
+  "currentFinal": {
+   "totals": {
+    "42": 11,
+    "zeta": 9,
+    "omega": 9,
+    "beta": -2
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    []
+   ],
+   "ended": {
+    "type": "points",
+    "key": "42",
+    "team": null,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "42",
+      "ep": 20000,
+      "rank": 1,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "zeta",
+      "ep": 20000,
+      "rank": 2,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 3,
+      "daily": 6
+     },
+     {
+      "key": "omega",
+      "ep": 20000,
+      "rank": 3,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 1,
+      "daily": 4
+     },
+     {
+      "key": "beta",
+      "ep": 100,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ],
+    [
+     {
+      "key": "42",
+      "ep": 10000,
+      "rank": 1,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 3,
+      "daily": 5
+     },
+     {
+      "key": "omega",
+      "ep": 10000,
+      "rank": 2,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 3,
+      "daily": 5
+     },
+     {
+      "key": "zeta",
+      "ep": 10000,
+      "rank": 3,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 1,
+      "daily": 3
+     },
+     {
+      "key": "beta",
+      "ep": 100,
+      "rank": 4,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": -1,
+      "daily": -1
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "42",
+     11
+    ],
+    [
+     "omega",
+     9
+    ],
+    [
+     "zeta",
+     9
+    ],
+    [
+     "beta",
+     -2
+    ]
+   ],
+   "teams": []
+  },
+  "archive": []
+ },
+ "tier-boundaries": {
+  "current": {
+   "totals": {
+    "g01": 8,
+    "g02": 7,
+    "g03": -2,
+    "g04": -2,
+    "g05": -1,
+    "g06": -1,
+    "g07": 0,
+    "g08": 0,
+    "g09": 1,
+    "g10": 1,
+    "g11": 2,
+    "g12": 2,
+    "g13": 3,
+    "g14": 3,
+    "g15": 4,
+    "g16": 4,
+    "g17": 5,
+    "g18": 5,
+    "g19": 10,
+    "g20": 11,
+    "g21": 22,
+    "g22": 23,
+    "g23": 34,
+    "g24": 35
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    []
+   ],
+   "ended": null,
+   "perDay": [
+    [
+     {
+      "key": "g24",
+      "ep": 50000000,
+      "rank": 1,
+      "tier": "divine",
+      "win": false,
+      "missed": false,
+      "quality": 30,
+      "position": 5,
+      "daily": 35
+     },
+     {
+      "key": "g23",
+      "ep": 10000000,
+      "rank": 2,
+      "tier": "divine",
+      "win": false,
+      "missed": false,
+      "quality": 30,
+      "position": 4,
+      "daily": 34
+     },
+     {
+      "key": "g22",
+      "ep": 9999999,
+      "rank": 3,
+      "tier": "celestial",
+      "win": false,
+      "missed": false,
+      "quality": 20,
+      "position": 3,
+      "daily": 23
+     },
+     {
+      "key": "g21",
+      "ep": 1000000,
+      "rank": 4,
+      "tier": "celestial",
+      "win": false,
+      "missed": false,
+      "quality": 20,
+      "position": 2,
+      "daily": 22
+     },
+     {
+      "key": "g20",
+      "ep": 999999,
+      "rank": 5,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 1,
+      "daily": 11
+     },
+     {
+      "key": "g19",
+      "ep": 500000,
+      "rank": 6,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 0,
+      "daily": 10
+     },
+     {
+      "key": "g18",
+      "ep": 499999,
+      "rank": 7,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 0,
+      "daily": 5
+     },
+     {
+      "key": "g17",
+      "ep": 100000,
+      "rank": 8,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 0,
+      "daily": 5
+     },
+     {
+      "key": "g16",
+      "ep": 99999,
+      "rank": 9,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 0,
+      "daily": 4
+     },
+     {
+      "key": "g15",
+      "ep": 30000,
+      "rank": 10,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 0,
+      "daily": 4
+     },
+     {
+      "key": "g14",
+      "ep": 29999,
+      "rank": 11,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 0,
+      "daily": 3
+     },
+     {
+      "key": "g13",
+      "ep": 20000,
+      "rank": 12,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 0,
+      "daily": 3
+     },
+     {
+      "key": "g12",
+      "ep": 19999,
+      "rank": 13,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 0,
+      "daily": 2
+     },
+     {
+      "key": "g11",
+      "ep": 10000,
+      "rank": 14,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 0,
+      "daily": 2
+     },
+     {
+      "key": "g10",
+      "ep": 9999,
+      "rank": 15,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 0,
+      "daily": 1
+     },
+     {
+      "key": "g09",
+      "ep": 6000,
+      "rank": 16,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 0,
+      "daily": 1
+     },
+     {
+      "key": "g08",
+      "ep": 5999,
+      "rank": 17,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "g07",
+      "ep": 3500,
+      "rank": 18,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "g06",
+      "ep": 3499,
+      "rank": 19,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 0,
+      "daily": -1
+     },
+     {
+      "key": "g05",
+      "ep": 2500,
+      "rank": 20,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 0,
+      "daily": -1
+     },
+     {
+      "key": "g04",
+      "ep": 2499,
+      "rank": 21,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "g03",
+      "ep": 2000,
+      "rank": 22,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "g02",
+      "ep": 1999,
+      "rank": 23,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": -1,
+      "daily": 4
+     },
+     {
+      "key": "g01",
+      "ep": 0,
+      "rank": 24,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": -2,
+      "daily": 3
+     }
+    ],
+    [
+     {
+      "key": "g01",
+      "ep": 50000001,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 5,
+      "daily": 5
+     },
+     {
+      "key": "g02",
+      "ep": 2500,
+      "rank": 2,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 4,
+      "daily": 3
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "g24",
+     35
+    ],
+    [
+     "g23",
+     34
+    ],
+    [
+     "g22",
+     23
+    ],
+    [
+     "g21",
+     22
+    ],
+    [
+     "g20",
+     11
+    ],
+    [
+     "g19",
+     10
+    ],
+    [
+     "g01",
+     8
+    ],
+    [
+     "g02",
+     7
+    ],
+    [
+     "g17",
+     5
+    ],
+    [
+     "g18",
+     5
+    ],
+    [
+     "g15",
+     4
+    ],
+    [
+     "g16",
+     4
+    ],
+    [
+     "g13",
+     3
+    ],
+    [
+     "g14",
+     3
+    ],
+    [
+     "g11",
+     2
+    ],
+    [
+     "g12",
+     2
+    ],
+    [
+     "g09",
+     1
+    ],
+    [
+     "g10",
+     1
+    ],
+    [
+     "g07",
+     0
+    ],
+    [
+     "g08",
+     0
+    ],
+    [
+     "g05",
+     -1
+    ],
+    [
+     "g06",
+     -1
+    ],
+    [
+     "g03",
+     -2
+    ],
+    [
+     "g04",
+     -2
+    ]
+   ],
+   "teams": []
+  },
+  "currentFinal": {
+   "totals": {
+    "g01": 8,
+    "g02": 7,
+    "g03": -5,
+    "g04": -5,
+    "g05": -4,
+    "g06": -4,
+    "g07": -3,
+    "g08": -3,
+    "g09": -2,
+    "g10": -2,
+    "g11": -1,
+    "g12": -1,
+    "g13": 0,
+    "g14": 0,
+    "g15": 1,
+    "g16": 1,
+    "g17": 2,
+    "g18": 2,
+    "g19": 7,
+    "g20": 8,
+    "g21": 19,
+    "g22": 20,
+    "g23": 31,
+    "g24": 32
+   },
+   "teamTotals": [],
+   "perDayTeam": [
+    [],
+    []
+   ],
+   "ended": {
+    "type": "insta",
+    "key": "g01",
+    "team": null,
+    "day": 1
+   },
+   "perDay": [
+    [
+     {
+      "key": "g24",
+      "ep": 50000000,
+      "rank": 1,
+      "tier": "divine",
+      "win": false,
+      "missed": false,
+      "quality": 30,
+      "position": 5,
+      "daily": 35
+     },
+     {
+      "key": "g23",
+      "ep": 10000000,
+      "rank": 2,
+      "tier": "divine",
+      "win": false,
+      "missed": false,
+      "quality": 30,
+      "position": 4,
+      "daily": 34
+     },
+     {
+      "key": "g22",
+      "ep": 9999999,
+      "rank": 3,
+      "tier": "celestial",
+      "win": false,
+      "missed": false,
+      "quality": 20,
+      "position": 3,
+      "daily": 23
+     },
+     {
+      "key": "g21",
+      "ep": 1000000,
+      "rank": 4,
+      "tier": "celestial",
+      "win": false,
+      "missed": false,
+      "quality": 20,
+      "position": 2,
+      "daily": 22
+     },
+     {
+      "key": "g20",
+      "ep": 999999,
+      "rank": 5,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 1,
+      "daily": 11
+     },
+     {
+      "key": "g19",
+      "ep": 500000,
+      "rank": 6,
+      "tier": "unheard",
+      "win": false,
+      "missed": false,
+      "quality": 10,
+      "position": 0,
+      "daily": 10
+     },
+     {
+      "key": "g18",
+      "ep": 499999,
+      "rank": 7,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 0,
+      "daily": 5
+     },
+     {
+      "key": "g17",
+      "ep": 100000,
+      "rank": 8,
+      "tier": "mythic",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": 0,
+      "daily": 5
+     },
+     {
+      "key": "g16",
+      "ep": 99999,
+      "rank": 9,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 0,
+      "daily": 4
+     },
+     {
+      "key": "g15",
+      "ep": 30000,
+      "rank": 10,
+      "tier": "anomaly",
+      "win": false,
+      "missed": false,
+      "quality": 4,
+      "position": 0,
+      "daily": 4
+     },
+     {
+      "key": "g14",
+      "ep": 29999,
+      "rank": 11,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 0,
+      "daily": 3
+     },
+     {
+      "key": "g13",
+      "ep": 20000,
+      "rank": 12,
+      "tier": "epic",
+      "win": false,
+      "missed": false,
+      "quality": 3,
+      "position": 0,
+      "daily": 3
+     },
+     {
+      "key": "g12",
+      "ep": 19999,
+      "rank": 13,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 0,
+      "daily": 2
+     },
+     {
+      "key": "g11",
+      "ep": 10000,
+      "rank": 14,
+      "tier": "rare",
+      "win": false,
+      "missed": false,
+      "quality": 2,
+      "position": 0,
+      "daily": 2
+     },
+     {
+      "key": "g10",
+      "ep": 9999,
+      "rank": 15,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 0,
+      "daily": 1
+     },
+     {
+      "key": "g09",
+      "ep": 6000,
+      "rank": 16,
+      "tier": "uncommon",
+      "win": false,
+      "missed": false,
+      "quality": 1,
+      "position": 0,
+      "daily": 1
+     },
+     {
+      "key": "g08",
+      "ep": 5999,
+      "rank": 17,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "g07",
+      "ep": 3500,
+      "rank": 18,
+      "tier": "common",
+      "win": false,
+      "missed": false,
+      "quality": 0,
+      "position": 0,
+      "daily": 0
+     },
+     {
+      "key": "g06",
+      "ep": 3499,
+      "rank": 19,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 0,
+      "daily": -1
+     },
+     {
+      "key": "g05",
+      "ep": 2500,
+      "rank": 20,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 0,
+      "daily": -1
+     },
+     {
+      "key": "g04",
+      "ep": 2499,
+      "rank": 21,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "g03",
+      "ep": 2000,
+      "rank": 22,
+      "tier": "terrible",
+      "win": false,
+      "missed": false,
+      "quality": -2,
+      "position": 0,
+      "daily": -2
+     },
+     {
+      "key": "g02",
+      "ep": 1999,
+      "rank": 23,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": -1,
+      "daily": 4
+     },
+     {
+      "key": "g01",
+      "ep": 0,
+      "rank": 24,
+      "tier": "trash",
+      "win": false,
+      "missed": false,
+      "quality": 5,
+      "position": -2,
+      "daily": 3
+     }
+    ],
+    [
+     {
+      "key": "g01",
+      "ep": 50000001,
+      "rank": 1,
+      "tier": "legendary",
+      "win": true,
+      "missed": false,
+      "quality": 0,
+      "position": 5,
+      "daily": 5
+     },
+     {
+      "key": "g02",
+      "ep": 2500,
+      "rank": 2,
+      "tier": "bad",
+      "win": false,
+      "missed": false,
+      "quality": -1,
+      "position": 4,
+      "daily": 3
+     },
+     {
+      "key": "g03",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g04",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g05",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g06",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g07",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g08",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g09",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g10",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g11",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g12",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g13",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g14",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g15",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g16",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g17",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g18",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g19",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g20",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g21",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g22",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g23",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     },
+     {
+      "key": "g24",
+      "ep": null,
+      "rank": 24,
+      "tier": null,
+      "win": false,
+      "missed": true,
+      "quality": -1,
+      "position": -2,
+      "daily": -3
+     }
+    ]
+   ],
+   "standings": [
+    [
+     "g01",
+     8
+    ],
+    [
+     "g24",
+     32
+    ],
+    [
+     "g23",
+     31
+    ],
+    [
+     "g22",
+     20
+    ],
+    [
+     "g21",
+     19
+    ],
+    [
+     "g20",
+     8
+    ],
+    [
+     "g02",
+     7
+    ],
+    [
+     "g19",
+     7
+    ],
+    [
+     "g17",
+     2
+    ],
+    [
+     "g18",
+     2
+    ],
+    [
+     "g15",
+     1
+    ],
+    [
+     "g16",
+     1
+    ],
+    [
+     "g13",
+     0
+    ],
+    [
+     "g14",
+     0
+    ],
+    [
+     "g11",
+     -1
+    ],
+    [
+     "g12",
+     -1
+    ],
+    [
+     "g09",
+     -2
+    ],
+    [
+     "g10",
+     -2
+    ],
+    [
+     "g07",
+     -3
+    ],
+    [
+     "g08",
+     -3
+    ],
+    [
+     "g05",
+     -4
+    ],
+    [
+     "g06",
+     -4
+    ],
+    [
+     "g03",
+     -5
+    ],
+    [
+     "g04",
+     -5
+    ]
+   ],
+   "teams": []
+  },
+  "archive": []
+ },
+ "empty-season": {
+  "current": {
+   "totals": {
+    "alfa": 0,
+    "bravo": 0
+   },
+   "teamTotals": [
+    0
+   ],
+   "perDayTeam": [],
+   "ended": null,
+   "perDay": [],
+   "standings": [
+    [
+     "alfa",
+     0
+    ],
+    [
+     "bravo",
+     0
+    ]
+   ],
+   "teams": [
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "currentFinal": {
+   "totals": {
+    "alfa": 0,
+    "bravo": 0
+   },
+   "teamTotals": [
+    0
+   ],
+   "perDayTeam": [],
+   "ended": null,
+   "perDay": [],
+   "standings": [
+    [
+     "alfa",
+     0
+    ],
+    [
+     "bravo",
+     0
+    ]
+   ],
+   "teams": [
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "archive": []
+ }
+}

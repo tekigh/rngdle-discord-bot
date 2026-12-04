@@ -1,0 +1,13 @@
+# Copy to .dev.vars for `wrangler dev` (never commit .dev.vars). In production use `npx wrangler secret put NAME`.
+DISCORD_TOKEN=your-bot-token
+DISCORD_PUBLIC_KEY=your-application-public-key-hex
+DISCORD_APPLICATION_ID=123456789012345678
+DISCORD_CHANNEL_ID=123456789012345678
+# Optional: register commands only in one server (instant) instead of globally
+DISCORD_GUILD_ID=
+# Fine-grained token, read-only: Repository access = only the data repo, Permissions → Contents: Read-only
+GITHUB_TOKEN=github_pat_xxx
+# Override the data repo for local development (default comes from wrangler.toml)
+GITHUB_REPO=your-login/your-data-repo
+# Optional: rngdle nick → Discord user id (JSON). Can also be stored in KV under the key "players".
+PLAYER_MAP={"ExampleNick":"123456789012345678","Another_Player":"234567890123456789"}

@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+dist/
+*.log
+
+# Secrets / local config — never commit (only .dev.vars.example is public)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+
+# Original private league files (real nicknames) — never commit
+rngdle-liga/
+# Local-only tests and data (previews, real data)
+test/private/

@@ -1,0 +1,24 @@
+name = "rngdle-league-bot"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+# One cron, every minute. The code itself decides (in Europe/Warsaw / UTC game-day time) what is due.
+[triggers]
+crons = ["* * * * *"]
+
+# Bot state (hash of the data, "already sent" markers, game-day map). Create it with:
+#   npx wrangler kv namespace create STATE
+# and paste the id here.
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Non-secret settings. Secrets (DISCORD_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_CHANNEL_ID, GITHUB_TOKEN, GITHUB_REPO,
+# PLAYER_MAP) are set with `npx wrangler secret put NAME` and are never stored in this file.
+[vars]
+GITHUB_BRANCH = "main"
+CONFIG_PATH = "config.json"
+DATA_PATH = "data/league.json"
+DAY_RESET_UTC = "00:00"              # RNGdle day reset (UTC). 00:00 UTC = 1:00 (winter) / 2:00 (summer) in Poland
+REMINDER_TIME = "20:00"              # Polish time: ping players without a roll
+SUMMARY_FALLBACK_MINUTES = "15"      # day summary at the latest this many minutes before the reset

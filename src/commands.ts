@@ -1,0 +1,35 @@
+import type { MessageBody } from './discord';
+import { dayEmbed, errorEmbed, pickSeason, rulesEmbed, seasonInfoEmbed, seasonTableEmbed } from './format';
+import type { Snapshot } from './github';
+
+export type Options = Record<string, number | string | boolean | undefined>;
+
+/** Optional label for a day (the bot's own game-day date, see state.ts); falls back to the date in the data. */
+export type DayLabel = (season: number, dayIndex: number, date: string) => string | undefined;
+
+export function runCommand(name: string, opts: Options, snap: Snapshot, dayLabel?: DayLabel): MessageBody {
+  const { config, league } = snap;
+  const num = (k: string) => (typeof opts[k] === 'number' ? (opts[k] as number) : null);
+  const seasonArg = name === 'sezon' ? num('numer') : num('sezon');
+  const v = pickSeason(config, league, seasonArg);
+  if (typeof v === 'string') return { embeds: [errorEmbed(v)] };
+  switch (name) {
+    case 'tabela':
+      return { embeds: [seasonTableEmbed(v)] };
+    case 'dzien': {
+      const n = v.X.days.length;
+      if (!n) return { embeds: [errorEmbed(`Sezon ${v.X.season} nie ma jeszcze żadnego dnia.`)] };
+      const want = num('numer');
+      if (want != null && (want < 1 || want > n)) return { embeds: [errorEmbed(`Sezon ${v.X.season} ma ${n} dni (1–${n}).`)] };
+      const di = want == null ? n - 1 : want - 1;
+      const date = v.X.days[di].date;
+      return { embeds: [dayEmbed(v, di, (dayLabel && dayLabel(v.X.season, di, date)) || date || undefined)] };
+    }
+    case 'sezon':
+      return { embeds: [seasonInfoEmbed(config, league, v)] };
+    case 'zasady':
+      return { embeds: [rulesEmbed(v)] };
+    default:
+      return { embeds: [errorEmbed(`Nieznana komenda /${name}`)] };
+  }
+}

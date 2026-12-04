@@ -1,0 +1,220 @@
+# 🎲 RNGdle League Bot
+
+[Polski](#polski) · [English](#english)
+
+Bot Discord dla ligi znajomych w [RNGdle](https://rngdle.com), działający jako **Cloudflare Worker** (TypeScript, bez frameworków) na darmowym planie.
+*A Discord bot for a friends' league in RNGdle, running as a Cloudflare Worker on the free plan.*
+
+---
+
+## Polski
+
+### Co robi bot
+Wyniki ligi zbiera skrypt Tampermonkey (nie jest częścią tego repo): kiedy ktoś otworzy ranking znajomych na rngdle.com, skrypt zapisuje rolle do **prywatnego** repozytorium GitHub (`config.json` + `data/league.json`). Bot tylko **czyta** te pliki i:
+
+- odpowiada na komendy **`/tabela`**, **`/dzien`**, **`/sezon`**, **`/zasady`** (także dla zakończonych sezonów z archiwum),
+- ogłasza **nowe rolle**: kto, jaka rzadkość, punkty za jakość i miejsce, zmiana pozycji w tabeli (bez duplikatów),
+- o **20:00** czasu polskiego pinguje graczy, którzy jeszcze nie zrolowali (a jeśli z dzisiaj nie ma danych, prosi o otwarcie TODAY, bez pingów),
+- wysyła **podsumowanie dnia**, gdy wszyscy zrolowali; awaryjnie 15 minut przed resetem dnia, z listą graczy, którzy dostaną karę,
+- ogłasza **zwycięzcę sezonu**.
+
+Punktacja jest wiernym portem logiki ze skryptu (jakość rolla według EP, punkty za miejsce liczone względem całego rosteru, kara za brak rolla, tryb solo i drużynowy, insta win za Legendary). Zasady **nie są wpisane w kod**: bieżący sezon czyta je z `config.json`, zakończone sezony z własnego wpisu w archiwum.
+
+### Przykładowe wiadomości
+(wymyślone nicki)
+
+> **🎲 Nowy roll**
+> **KostkaLosu** · Anomaly · 40 000 EP
+> jakość +4 · miejsce #1 (+5) · dniówka **+9** · tabela: 3. → 1. (▲2)
+> *Sezon 5 · dzień 12 · zrolowało 6/9 · miejsca w dniu mogą się jeszcze zmienić*
+
+> ⏰ Jeszcze bez rolla (2/9): @Zolty_Kot, **Rzutnik**
+> Brak rolla do końca dnia = -3 pkt. *ostatnia aktualizacja danych: 2026-12-04 18:42*
+
+> ✅ Wszyscy zrolowali (albo mają brak rolla). Dzień kompletny.
+> 🏆 **KONIEC SEZONU 5!** 🏆 KostkaLosu (52 pkt)
+
+`/dzien`:
+```
+    Gracz       Rzadkość        EP  Jak.  Msc  Dzień
+#1  Zolty_Kot   Anomaly     31 000    +4   +5     +9
+#2  KostkaLosu  Anomaly     31 000    +4   +4     +8
+#3  Rzutnik     Trash          900    +5   +3     +8
+#9  Pan Kot 🎲  brak rolla            -1   -2     -3
+```
+
+### Architektura
+- **Worker** obsługuje komendy jako *HTTP interactions*: weryfikuje podpis Ed25519 (Web Crypto), od razu odpowiada „myśli…”, a potem pobiera dane z GitHuba i podmienia odpowiedź.
+- **Jeden Cron Trigger co minutę** (`* * * * *`). Kod sam liczy czas w strefie Europe/Warsaw (ze zmianą czasu) i dzień gry RNGdle (reset o północy UTC) i decyduje, co jest do zrobienia.
+- **Workers KV** przechowuje stan: hash danych, ogłoszone rolle, znaczniki „przypomnienie/podsumowanie wysłane”, przypisanie dni ligi do dni gry.
+- **Prywatne repo z danymi** jest czytane przez GitHub API fine-grained tokenem tylko do odczytu. Bot niczego nie zapisuje do repo.
+
+Kod: `src/scoring.ts` (punktacja), `src/gameday.ts` (czas), `src/format.ts` (komendy), `src/notify.ts` (powiadomienia), `src/scheduler.ts` (cron), `src/state.ts` (KV), `src/interactions.ts` + `src/discord.ts` (Discord), `src/github.ts`.
+
+### Limity darmowego planu i jak je respektujemy
+| Limit | Jak |
+|---|---|
+| **1000 zapisów KV / dobę** | Jeden klucz `state`, zapisywany **tylko gdy jego treść się zmieniła**. Typowa doba: ~1 zapis na aktualizację danych + kilka znaczników (test symulujący dobę: 32 zmiany danych → 34 zapisy). |
+| **100 000 odczytów KV / dobę** | 1 odczyt na uruchomienie crona (1440/dobę) + 1 na komendę. |
+| **10 ms CPU / wywołanie** | Bez bibliotek; na danych 115 KiB (10 sezonów w archiwum) parsowanie + punktacja + wiadomości to ok. 0,5 ms. |
+| **50 subrequestów / wywołanie** | Typowy przebieg crona: **1** zapytanie warunkowe (`If-None-Match` → 304, nie zużywa limitu GitHuba). Maksymalnie ok. 8. |
+| **Duplikaty** | Najpierw wysyłka, potem zapis stanu; każda wiadomość ma `nonce` z `enforce_nonce`, więc Discord odrzuca powtórkę. |
+
+### Wdrożenie krok po kroku
+Wymagania: Node.js 18+, konto Cloudflare (darmowe), aplikacja Discord, prywatne repo z `config.json` i `data/league.json`. Polecenia dla PowerShell, w folderze projektu.
+
+**1. Instalacja i logowanie**
+```powershell
+npm install
+```
+```powershell
+npx wrangler login
+```
+
+**2. Aplikacja Discord** ([Developer Portal](https://discord.com/developers/applications))
+- *General Information*: skopiuj **Application ID** i **Public Key**.
+- *Bot*: **Reset Token** → skopiuj token bota.
+- *OAuth2 → URL Generator*: zakresy **`bot`** i **`applications.commands`**, uprawnienia **View Channel**, **Send Messages**, **Embed Links** → otwórz link i dodaj bota na serwer. (Jeśli bot był dodany bez `applications.commands`, dodaj go jeszcze raz tym linkiem.)
+- W Discordzie: *Ustawienia → Zaawansowane → Tryb dewelopera*. Potem PPM na kanał → **Kopiuj ID kanału**, PPM na serwer → **Kopiuj ID serwera**, PPM na gracza → **Kopiuj ID użytkownika**.
+
+**3. Token GitHub (tylko odczyt)**
+GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*:
+*Repository access*: **Only select repositories** → repo z danymi; *Permissions → Contents*: **Read-only**. Nic więcej.
+
+**4. KV**
+```powershell
+npx wrangler kv namespace create STATE
+```
+Skopiuj zwrócone `id` do `wrangler.toml` w miejsce `REPLACE_WITH_KV_NAMESPACE_ID`.
+
+**5. Sekrety** (każde polecenie zapyta o wartość; wpisujesz ją tylko w terminalu)
+```powershell
+npx wrangler secret put DISCORD_TOKEN
+```
+```powershell
+npx wrangler secret put DISCORD_PUBLIC_KEY
+```
+```powershell
+npx wrangler secret put DISCORD_APPLICATION_ID
+```
+```powershell
+npx wrangler secret put DISCORD_CHANNEL_ID
+```
+```powershell
+npx wrangler secret put GITHUB_TOKEN
+```
+```powershell
+npx wrangler secret put GITHUB_REPO
+```
+```powershell
+npx wrangler secret put PLAYER_MAP
+```
+- `GITHUB_REPO`: `twoj-login/twoje-repo-z-danymi`
+- `PLAYER_MAP`: JSON w **jednej linii**, nick z rngdle → ID użytkownika Discord (ID jako tekst w cudzysłowie). Wielkość liter, `_` i spacje w nicku nie mają znaczenia, tak jak w skrypcie:
+  ```json
+  {"KostkaLosu":"123456789012345678","Zolty_Kot":"234567890123456789","Pan Kot":"345678901234567890"}
+  ```
+  Gracz spoza mapy jest w przypomnieniu wymieniony z nicku, bez pinga. Zamiast sekretu mapę można trzymać w KV pod kluczem `players` (ten sam format).
+- `DISCORD_APPLICATION_ID` Worker bierze z samej interakcji; sekret nie przeszkadza, ale do rejestracji komend (krok 8) i tak trzeba go podać lokalnie, bo sekretów Cloudflare nie da się odczytać.
+
+Jeśli wrangler zapyta, czy utworzyć Worker `rngdle-league-bot`, odpowiedz tak.
+
+**6. Wdrożenie**
+```powershell
+npx wrangler deploy
+```
+Na końcu wrangler wypisze adres, np. `https://rngdle-league-bot.<twoja-subdomena>.workers.dev`.
+
+**7. Interactions Endpoint URL**
+Developer Portal → *General Information* → **Interactions Endpoint URL** = adres z kroku 6 → *Save Changes*. Discord wyśle PING; zapis się uda tylko, jeśli podpis jest poprawnie weryfikowany (czyli `DISCORD_PUBLIC_KEY` jest dobry).
+
+**8. Rejestracja komend na serwerze** (natychmiast, tylko na tym serwerze)
+```powershell
+$env:DISCORD_APPLICATION_ID = "ID aplikacji"; $env:DISCORD_TOKEN = "token bota"; $env:DISCORD_GUILD_ID = "ID serwera"
+```
+```powershell
+npm run register
+```
+Potem zamknij terminal (token znika z sesji). Bez `DISCORD_GUILD_ID` komendy rejestrują się globalnie (mogą pojawić się z opóźnieniem). Zamiast zmiennych można użyć pliku `.dev.vars` (wzór: `.dev.vars.example`, plik jest w `.gitignore`).
+
+**Ustawienia** (`wrangler.toml` → `[vars]`): `GITHUB_BRANCH`, `CONFIG_PATH`, `DATA_PATH`, `DAY_RESET_UTC` (reset dnia RNGdle w UTC, domyślnie `00:00`), `REMINDER_TIME` (czas polski, domyślnie `20:00`), `SUMMARY_FALLBACK_MINUTES` (awaryjne podsumowanie przed resetem, domyślnie `15`).
+
+### Lista kontrolna pierwszego dnia
+1. **PING**: zapis *Interactions Endpoint URL* w kroku 7 się udał.
+2. **Komendy**: `/tabela`, `/dzien`, `/zasady` działają i zgadzają się ze stroną ligi.
+3. **Logi crona**: `npx wrangler tail` pokazuje co minutę wywołanie *scheduled*. Pierwsze uruchomienie zapisuje stan i **niczego nie wysyła** (log `cron {"fetched":true,"changed":true,"sent":[],"wrote":true}`), kolejne bez zmian danych nie logują nic. Błąd konfiguracji wygląda tak: `Konfiguracja: Brak konfiguracji: nie ustawiono GITHUB_REPO…`.
+4. **Stan w KV**: `npx wrangler kv key get state --binding STATE --remote` zwraca JSON z `hash` i `gamedays`.
+5. **Pierwszy roll**: po zapisaniu wyników przez skrypt wiadomość „🎲 Nowy roll” pojawia się w ciągu ok. minuty.
+6. **20:00**: przypomnienie z pingami (albo „Brak danych z dzisiaj…”).
+7. **Podsumowanie**: gdy wszyscy zrolują, albo 15 min przed resetem (zimą 0:45, latem 1:45).
+8. **Zużycie**: Cloudflare Dashboard → *Workers & Pages* → bot → *Metrics* (CPU) i *Storage & Databases → KV* (liczba zapisów).
+
+### Testy
+```powershell
+npm test
+```
+`test/fixtures/golden.json` to wyniki wygenerowane **oryginalnym skryptem** na wymyślonych danych (`npm run golden`, wymaga lokalnej, nieupublicznionej kopii skryptu). Lokalnie, jeśli skrypt jest w `rngdle-liga/`, dodatkowo 2000 losowych lig jest porównywanych bezpośrednio ze skryptem. Jeśli `wrangler dev` zgłasza brak `workerd`, uruchom `npm install-scripts approve workerd esbuild` (npm 11+ blokuje skrypty instalacyjne).
+
+---
+
+## English
+
+### What it does
+League results are collected by a Tampermonkey userscript (not part of this repo): whenever somebody opens the friends leaderboard on rngdle.com, it saves the rolls to a **private** GitHub repository (`config.json` + `data/league.json`). The bot only **reads** those files and:
+
+- answers **`/tabela`** (standings), **`/dzien`** (day results), **`/sezon`** (season overview), **`/zasady`** (scoring rules), also for finished seasons,
+- announces **new rolls**: who, which rarity, quality and placement points, change of position in the table (no duplicates),
+- at **20:00 Polish time** pings players who haven't rolled yet (or, if there is no data for today at all, asks somebody to open TODAY, without pings),
+- posts the **day summary** as soon as everybody has rolled; as a fallback 15 minutes before the daily reset, listing who will get the no-roll penalty,
+- announces the **season winner**.
+
+Scoring is a faithful port of the userscript's logic (roll quality by EP tier, placement points relative to the whole roster, no-roll penalty, solo and team mode, Legendary insta win). **No rule is hard-coded**: the current season reads them from `config.json`, finished seasons from their own archive entry.
+
+Example messages are shown in the Polish section above (the bot speaks Polish).
+
+### Architecture
+- The **Worker** handles slash commands as *HTTP interactions*: it verifies the Ed25519 signature with Web Crypto, replies "thinking…" right away, then fetches the data from GitHub and edits the reply.
+- **One Cron Trigger every minute** (`* * * * *`). The code computes Europe/Warsaw wall-clock time (DST included) and the RNGdle game day (reset at midnight UTC) and decides what is due.
+- **Workers KV** keeps the state: data hash, announced rolls, "reminder/summary sent" markers, mapping of league days to game days.
+- The **private data repo** is read through the GitHub API with a read-only fine-grained token. The bot never writes to it.
+
+### Free plan limits and how they are respected
+| Limit | How |
+|---|---|
+| **1,000 KV writes / day** | A single `state` key, written **only when its content changed**: ~1 write per data update + a few daily markers (a simulated day: 32 data updates → 34 writes). |
+| **100,000 KV reads / day** | 1 read per cron run (1,440/day) + 1 per command. |
+| **10 ms CPU / invocation** | No libraries; 115 KiB of data (10 archived seasons) takes ~0.5 ms to parse, score and format. |
+| **50 subrequests / invocation** | A typical cron run makes **1** conditional request (`If-None-Match` → 304, which doesn't count against GitHub's rate limit); at most ~8. |
+| **Duplicates** | Messages are sent before the state is saved, and every message carries a `nonce` with `enforce_nonce`, so Discord drops a repeat. |
+
+### Deployment
+Requirements: Node.js 18+, a (free) Cloudflare account, a Discord application, a private repo with `config.json` and `data/league.json`.
+
+1. `npm install`, `npx wrangler login`.
+2. **Discord application** ([Developer Portal](https://discord.com/developers/applications)): copy the **Application ID** and **Public Key**; *Bot* → **Reset Token**; *OAuth2 → URL Generator*: scopes **`bot`** + **`applications.commands`**, permissions **View Channel**, **Send Messages**, **Embed Links**, and invite the bot. Enable Developer Mode in Discord to copy channel, server and user IDs.
+3. **GitHub token**: fine-grained, *Only select repositories* → the data repo, *Contents: Read-only*.
+4. **KV**: `npx wrangler kv namespace create STATE` and paste the `id` into `wrangler.toml`.
+5. **Secrets** (`npx wrangler secret put NAME`, the value is typed at the prompt): `DISCORD_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`, `DISCORD_CHANNEL_ID`, `GITHUB_TOKEN`, `GITHUB_REPO` (`your-login/your-data-repo`), `PLAYER_MAP`, a one-line JSON object mapping the rngdle nick to the Discord user ID (as a string):
+   `{"KostkaLosu":"123456789012345678","Zolty_Kot":"234567890123456789"}`
+   (nick matching ignores case, `_` and spaces; it can also live in KV under the key `players`).
+6. `npx wrangler deploy`, which prints the Worker URL.
+7. Developer Portal → *General Information* → **Interactions Endpoint URL** = the Worker URL → *Save* (Discord sends a PING; saving only succeeds when the signature check works).
+8. Register the commands in your server: set `DISCORD_APPLICATION_ID`, `DISCORD_TOKEN`, `DISCORD_GUILD_ID` as environment variables (or in `.dev.vars`, which is git-ignored) and run `npm run register`. Without `DISCORD_GUILD_ID` they are registered globally.
+
+Settings live in `wrangler.toml` → `[vars]`: `DAY_RESET_UTC` (default `00:00`), `REMINDER_TIME` (Polish time, default `20:00`), `SUMMARY_FALLBACK_MINUTES` (default `15`), `GITHUB_BRANCH`, `CONFIG_PATH`, `DATA_PATH`.
+
+### First-day checklist
+1. Saving the *Interactions Endpoint URL* succeeded (PING works).
+2. `/tabela`, `/dzien`, `/zasady` answer and match the league website.
+3. `npx wrangler tail` shows a *scheduled* run every minute; the first run stores the state and sends nothing.
+4. `npx wrangler kv key get state --binding STATE --remote` returns the state JSON.
+5. A "🎲 Nowy roll" message appears about a minute after the userscript saves new results.
+6. The 20:00 reminder and the day summary arrive.
+7. Cloudflare dashboard: CPU time and KV write count stay low.
+
+### Tests
+`npm test`. `test/fixtures/golden.json` was generated by running the **original userscript** on fictional data; locally (when the private userscript is present) 2,000 random leagues are also compared against it directly.
+
+---
+
+All nicknames in this repository are fictional.
