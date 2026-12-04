@@ -128,4 +128,15 @@ export async function runScheduled(env: Env, nowMs: number): Promise<RunReport> 
   return report;
 }
 
+/** Logs never contain player names: message ids become "kind" or "kind×count" (e.g. roll×3, sum). */
+export function logSafe(r: RunReport): Omit<RunReport, 'sent'> & { sent: string[] } {
+  const sent = r.sent.map((id) => {
+    const kind = id.split(':')[0];
+    if (kind !== 'roll') return kind;
+    const players = id.split(':').slice(3).join(':').split(',').filter(Boolean).length;
+    return `roll×${players}`;
+  });
+  return { ...r, sent };
+}
+
 export type { BotState };

@@ -1,5 +1,5 @@
 import type { MessageBody } from './discord';
-import { dayEmbed, errorEmbed, pickSeason, rulesEmbed, seasonInfoEmbed, seasonTableEmbed } from './format';
+import { dayEmbedsFor, errorEmbed, pickSeason, rulesEmbed, seasonInfoEmbed, seasonTableEmbeds } from './format';
 import type { Snapshot } from './github';
 
 export type Options = Record<string, number | string | boolean | undefined>;
@@ -15,7 +15,7 @@ export function runCommand(name: string, opts: Options, snap: Snapshot, dayLabel
   if (typeof v === 'string') return { embeds: [errorEmbed(v)] };
   switch (name) {
     case 'tabela':
-      return { embeds: [seasonTableEmbed(v)] };
+      { const n = v.X.days.length; const d = n ? v.X.days[n - 1].date : ''; return { embeds: seasonTableEmbeds(v, n ? (dayLabel && dayLabel(v.X.season, n - 1, d)) || d || undefined : undefined) }; }
     case 'dzien': {
       const n = v.X.days.length;
       if (!n) return { embeds: [errorEmbed(`Sezon ${v.X.season} nie ma jeszcze żadnego dnia.`)] };
@@ -23,7 +23,7 @@ export function runCommand(name: string, opts: Options, snap: Snapshot, dayLabel
       if (want != null && (want < 1 || want > n)) return { embeds: [errorEmbed(`Sezon ${v.X.season} ma ${n} dni (1–${n}).`)] };
       const di = want == null ? n - 1 : want - 1;
       const date = v.X.days[di].date;
-      return { embeds: [dayEmbed(v, di, (dayLabel && dayLabel(v.X.season, di, date)) || date || undefined)] };
+      return { embeds: dayEmbedsFor(v, di, (dayLabel && dayLabel(v.X.season, di, date)) || date || undefined) };
     }
     case 'sezon':
       return { embeds: [seasonInfoEmbed(config, league, v)] };

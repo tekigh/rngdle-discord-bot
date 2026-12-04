@@ -2,24 +2,90 @@
   {
     "name": "tabela",
     "description": "Tabela sezonu (domyślnie bieżącego)",
-    "options": [{ "type": 4, "name": "sezon", "description": "Numer sezonu (archiwum)", "required": false, "min_value": 1 }]
+    "options": [
+      {
+        "type": 4,
+        "name": "sezon",
+        "description": "Numer sezonu (archiwum)",
+        "required": false,
+        "min_value": 1
+      }
+    ]
   },
   {
     "name": "dzien",
     "description": "Wyniki dnia: rzadkość, EP i punkty",
     "options": [
-      { "type": 4, "name": "numer", "description": "Numer dnia w sezonie (domyślnie ostatni)", "required": false, "min_value": 1 },
-      { "type": 4, "name": "sezon", "description": "Numer sezonu (archiwum)", "required": false, "min_value": 1 }
+      {
+        "type": 4,
+        "name": "numer",
+        "description": "Numer dnia w sezonie (domyślnie ostatni)",
+        "required": false,
+        "min_value": 1
+      },
+      {
+        "type": 4,
+        "name": "sezon",
+        "description": "Numer sezonu (archiwum)",
+        "required": false,
+        "min_value": 1
+      }
     ]
   },
   {
     "name": "sezon",
     "description": "Stan sezonu i lista wszystkich sezonów",
-    "options": [{ "type": 4, "name": "numer", "description": "Numer sezonu", "required": false, "min_value": 1 }]
+    "options": [
+      {
+        "type": 4,
+        "name": "numer",
+        "description": "Numer sezonu",
+        "required": false,
+        "min_value": 1
+      }
+    ]
   },
   {
     "name": "zasady",
     "description": "Zasady punktacji sezonu (domyślnie bieżącego)",
-    "options": [{ "type": 4, "name": "sezon", "description": "Numer sezonu (archiwum)", "required": false, "min_value": 1 }]
+    "options": [
+      {
+        "type": 4,
+        "name": "sezon",
+        "description": "Numer sezonu (archiwum)",
+        "required": false,
+        "min_value": 1
+      }
+    ]
+  },
+  {
+    "name": "gimpson",
+    "description": "Gimpson coś powie"
+  },
+  {
+    "name": "podglad",
+    "description": "[TEST] Podgląd wiadomości bota dla dzisiejszych danych (tylko właściciel, bez pingów)",
+    "options": [
+      {
+        "type": 3,
+        "name": "typ",
+        "description": "Którą wiadomość pokazać",
+        "required": true,
+        "choices": [
+          {
+            "name": "rolka",
+            "value": "rolka"
+          },
+          {
+            "name": "podsumowanie",
+            "value": "podsumowanie"
+          },
+          {
+            "name": "przypomnienie",
+            "value": "przypomnienie"
+          }
+        ]
+      }
+    ]
   }
 ]

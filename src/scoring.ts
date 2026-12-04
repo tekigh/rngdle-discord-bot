@@ -25,7 +25,7 @@ export interface Rules {
 
 export interface Tier { id: string; name: string; min: number }
 
-export interface ConfigTeam { name?: string; members?: string[] }
+export interface ConfigTeam { name?: string; members?: string[]; /** optional, bot-only: "#rrggbb" */ color?: string }
 
 /** config.json of the league repository (current season). */
 export interface LeagueConfig {
@@ -39,6 +39,8 @@ export interface LeagueConfig {
   teams?: ConfigTeam[];
   /** Optional, bot-only: override the EP thresholds of the tiers. */
   tiers?: Record<string, number>;
+  /** Optional, bot-only: display names in messages (see display.ts). */
+  botDisplay?: unknown;
 }
 
 export interface RawDay { date?: string; rolls?: Record<string, number | string>; skipped?: string[] }

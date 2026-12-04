@@ -1,6 +1,9 @@
 name = "rngdle-league-bot"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
+# Public URL https://<worker>.<subdomain>.workers.dev (Discord Interactions Endpoint); no per-version preview URLs.
+workers_dev = true
+preview_urls = false
 
 # One cron, every minute. The code itself decides (in Europe/Warsaw / UTC game-day time) what is due.
 [triggers]
@@ -19,6 +22,10 @@ id = "e3651ae7b9fa4ff6829e720dbfae4327"
 GITHUB_BRANCH = "main"
 CONFIG_PATH = "config.json"
 DATA_PATH = "data/league.json"
+GIMPSON_PATH = "gimpson.txt"         # Gimpson's lines (data repo): one per line, "#" = comment
 DAY_RESET_UTC = "00:00"              # RNGdle day reset (UTC). 00:00 UTC = 1:00 (winter) / 2:00 (summer) in Poland
 REMINDER_TIME = "20:00"              # Polish time: ping players without a roll
 SUMMARY_FALLBACK_MINUTES = "15"      # day summary at the latest this many minutes before the reset
+# One-off configuration self-test (logs to `wrangler tail`, sends one test message). Off when empty;
+# runs once per value:  npx wrangler deploy --var SELFTEST_ID:1
+SELFTEST_ID = ""

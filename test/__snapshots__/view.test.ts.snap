@@ -1,0 +1,191 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden (fikcyjne dane) > /dzien solo 1`] = `
+{
+  "embeds": [
+    {
+      "color": 5083624,
+      "description": "\`\`\`ansi
+[1;37mDZIEŃ 3[0m
+   [0;30mGRACZ[0m       [0;30mRZADKOŚĆ[0m   [0;30mJAK[0m [0;30mPOZ[0m [0;30mDZIEŃ[0m
+[0;30m#1[0m Zolty_Kot   [1;31mAnomaly[0m     [0;32m+4[0m  [0;32m+5[0m    [0;32m+9[0m
+[0;30m#2[0m KostkaLosu  [1;31mAnomaly[0m     [0;32m+4[0m  [0;32m+4[0m    [0;32m+8[0m
+[0;30m#3[0m Rzutnik     [0;30mTrash[0m       [0;32m+5[0m  [0;32m+3[0m    [0;32m+8[0m
+[0;30m#6[0m [0;30mPan Kot[0m     [0;30mbrak rolla[0m  [0;31m-1[0m  [0;31m-2[0m    [0;31m-3[0m
+ [0;30m–[0m [0;30mMgłaPoranna[0m [0;30mczeka[0m        [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30m1337[0m        [0;30mczeka[0m        [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+\`\`\`
+Bez rolla do końca dnia: -3 pkt (jakość -1, ostatnie miejsce -2).",
+      "footer": {
+        "text": "Zrolowało 3/6 · dzień w toku",
+      },
+      "title": "Sezon 3 · Dzień 3 · 2026-11-03",
+    },
+  ],
+}
+`;
+
+exports[`golden (fikcyjne dane) > /tabela drużyny 1`] = `
+{
+  "embeds": [
+    {
+      "color": 16766826,
+      "description": "\`\`\`ansi
+[1;37mDRUŻYNY · do 30[0m
+     [0;30mDRUŻYNA[0m     [0;30mSEZON[0m [0;30mDZIEŃ[0m
+[0;30m1.[0m [0;34m●[0m [1;34mRakiety (3)[0m   [1;33m+38[0m    [0;30m+0[0m
+[0;30m     Sowa, Jeż, Lis[0m
+[0;30m2.[0m [0;31m●[0m [0;31mSmoki (3)[0m     [0;32m+28[0m   [0;32m+12[0m
+[0;30m     Lis, Wilk, Kret[0m
+[0;30m3.[0m [0;32m●[0m [0;32mPioruny (2)[0m    [0;32m+9[0m    [0;30m+0[0m
+[0;30m     Borsuk, Żubr[0m
+\`\`\`",
+      "title": "Sezon 4 · Koniec: 🏆 Rakiety (38 pkt)",
+    },
+    {
+      "color": 16766826,
+      "description": "\`\`\`ansi
+[1;37mSOLO[0m
+[0;30m1.[0m Sowa   [0;32m+31[0m
+[0;30m2.[0m Lis    [0;32m+24[0m
+[0;30m3.[0m Borsuk  [0;32m+9[0m
+[0;30m4.[0m Jeż     [0;32m+7[0m
+[0;30m5.[0m Wilk    [0;32m+5[0m
+[0;30m6.[0m Żubr    [0;30m+0[0m
+[0;30m7.[0m Kret    [0;31m-1[0m
+\`\`\`",
+    },
+    {
+      "color": 16766826,
+      "description": "\`\`\`ansi
+[1;37mDZIEŃ 4 (po sezonie)[0m
+   [0;30mGRACZ[0m  [0;30mJAK[0m [0;30mPOZ[0m [0;30mDZIEŃ[0m
+[0;30m#1[0m Lis     [0;31m-2[0m  [0;32m+5[0m    [0;32m+3[0m
+[0;30m#2[0m Wilk    [0;32m+5[0m  [0;32m+4[0m    [0;32m+9[0m
+ [0;30m–[0m [0;30mSowa[0m     [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mJeż[0m      [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mBorsuk[0m   [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mKret[0m     [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mŻubr[0m     [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+\`\`\`
+Bez rolla do końca dnia: -3 pkt (jakość -1, ostatnie miejsce -2).",
+      "footer": {
+        "text": "Zrolowało 2/7 · 2026-11-04",
+      },
+    },
+  ],
+}
+`;
+
+exports[`golden (fikcyjne dane) > /tabela solo 1`] = `
+{
+  "embeds": [
+    {
+      "color": 5083624,
+      "description": "\`\`\`ansi
+[1;37mSOLO · do 50[0m
+[0;30m1.[0m 1337        [0;32m+21[0m
+[0;30m2.[0m KostkaLosu  [0;32m+13[0m
+[0;30m3.[0m MgłaPoranna [0;32m+13[0m
+[0;30m4.[0m Zolty_Kot   [0;32m+12[0m
+[0;30m5.[0m Pan Kot      [0;32m+9[0m
+[0;30m6.[0m Rzutnik      [0;32m+1[0m
+\`\`\`",
+      "title": "Sezon 3 · Lider: 1337 21/50",
+    },
+    {
+      "color": 5083624,
+      "description": "\`\`\`ansi
+[1;37mDZIEŃ 3[0m
+   [0;30mGRACZ[0m          [0;30mJAK[0m [0;30mPOZ[0m [0;30mDZIEŃ[0m
+[0;30m#1[0m Zolty_Kot       [0;32m+4[0m  [0;32m+5[0m    [0;32m+9[0m
+[0;30m#2[0m KostkaLosu      [0;32m+4[0m  [0;32m+4[0m    [0;32m+8[0m
+[0;30m#3[0m Rzutnik         [0;32m+5[0m  [0;32m+3[0m    [0;32m+8[0m
+[0;30m#6[0m [0;30mPan Kot (brak)[0m  [0;31m-1[0m  [0;31m-2[0m    [0;31m-3[0m
+ [0;30m–[0m [0;30mMgłaPoranna[0m      [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30m1337[0m             [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+\`\`\`
+Bez rolla do końca dnia: -3 pkt (jakość -1, ostatnie miejsce -2).",
+      "footer": {
+        "text": "Zrolowało 3/6 · 2026-11-03",
+      },
+    },
+  ],
+}
+`;
+
+exports[`golden (fikcyjne dane) > podsumowanie i rolka 1`] = `
+{
+  "content": "📋 **Podsumowanie dnia 4** · ✅ wszyscy zrolowali (albo mają brak rolla), dzień kompletny.",
+  "embeds": [
+    {
+      "color": 16766826,
+      "description": "\`\`\`ansi
+[1;37mDRUŻYNY · do 30[0m
+     [0;30mDRUŻYNA[0m     [0;30mSEZON[0m [0;30mDZIEŃ[0m
+[0;30m1.[0m [0;34m●[0m [1;34mRakiety (3)[0m   [1;33m+38[0m    [0;30m+0[0m
+[0;30m     Sowa, Jeż, Lis[0m
+[0;30m2.[0m [0;31m●[0m [0;31mSmoki (3)[0m     [0;32m+28[0m   [0;32m+12[0m
+[0;30m     Lis, Wilk, Kret[0m
+[0;30m3.[0m [0;32m●[0m [0;32mPioruny (2)[0m    [0;32m+9[0m    [0;30m+0[0m
+[0;30m     Borsuk, Żubr[0m
+\`\`\`",
+      "title": "Sezon 4 · Koniec: 🏆 Rakiety (38 pkt)",
+    },
+    {
+      "color": 16766826,
+      "description": "\`\`\`ansi
+[1;37mSOLO[0m
+[0;30m1.[0m Sowa   [0;32m+31[0m
+[0;30m2.[0m Lis    [0;32m+24[0m
+[0;30m3.[0m Borsuk  [0;32m+9[0m
+[0;30m4.[0m Jeż     [0;32m+7[0m
+[0;30m5.[0m Wilk    [0;32m+5[0m
+[0;30m6.[0m Żubr    [0;30m+0[0m
+[0;30m7.[0m Kret    [0;31m-1[0m
+\`\`\`",
+    },
+    {
+      "color": 16766826,
+      "description": "\`\`\`ansi
+[1;37mDZIEŃ 4 (po sezonie)[0m
+   [0;30mGRACZ[0m  [0;30mJAK[0m [0;30mPOZ[0m [0;30mDZIEŃ[0m
+[0;30m#1[0m Lis     [0;31m-2[0m  [0;32m+5[0m    [0;32m+3[0m
+[0;30m#2[0m Wilk    [0;32m+5[0m  [0;32m+4[0m    [0;32m+9[0m
+ [0;30m–[0m [0;30mSowa[0m     [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mJeż[0m      [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mBorsuk[0m   [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mKret[0m     [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+ [0;30m–[0m [0;30mŻubr[0m     [0;30m·[0m   [0;30m·[0m     [0;30m·[0m
+\`\`\`
+Bez rolla do końca dnia: -3 pkt (jakość -1, ostatnie miejsce -2).",
+      "footer": {
+        "text": "Zrolowało 2/7 · 2026-11-04",
+      },
+    },
+  ],
+}
+`;
+
+exports[`golden (fikcyjne dane) > podsumowanie i rolka 2`] = `
+{
+  "embeds": [
+    {
+      "color": 5083624,
+      "description": "\`\`\`ansi
+[1;37mLis[0m · [0;31mTerrible[0m · 2 000 EP
+jakość [0;31m-2[0m · miejsce #1 [0;32m+5[0m · dniówka [0;32m+3[0m
+tabela: 1. → 2. [0;31m▼1[0m · [0;31m●[0m Smoki
+
+[1;37mWilk[0m · [0;30mTrash[0m · 1 000 EP
+jakość [0;32m+5[0m · miejsce #2 [0;32m+4[0m · dniówka [0;32m+9[0m
+tabela: 5. (bez zmian) · [0;31m●[0m Smoki
+\`\`\`",
+      "footer": {
+        "text": "Sezon 4 · dzień 4 · zrolowało 2/7 · miejsca w dniu mogą się zmienić",
+      },
+      "title": "🎲 Nowe rolle (2)",
+    },
+  ],
+}
+`;

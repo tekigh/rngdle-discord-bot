@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runScheduled } from '../src/scheduler';
+import { stripAnsi } from '../src/text';
 import type { Env } from '../src/env';
 import type { LeagueConfig, LeagueData } from '../src/scoring';
 
@@ -74,8 +75,10 @@ describe('harmonogram', () => {
     expect(r.sent).toEqual(['roll:1:0:bravo']);
     const e = sent[0].embeds[0];
     expect(e.title).toBe('🎲 Nowy roll');
-    expect(e.description).toContain('**Bravo** · Anomaly · 40 000 EP');
-    expect(e.description).toContain('jakość +4 · miejsce #1 (+5) · dniówka **+9** · tabela: 2. → 1. (▲1)');
+    const d = stripAnsi(e.description);
+    expect(d).toContain('Bravo · Anomaly · 40 000 EP');
+    expect(d).toContain('jakość +4 · miejsce #1 +5 · dniówka +9');
+    expect(d).toContain('tabela: 2. → 1. ▲1');
     expect(sent[0].enforce_nonce).toBe(true);
     expect(sent[0].nonce).toHaveLength(25);
     expect(sent[0].allowed_mentions).toEqual({ parse: [] });
@@ -90,9 +93,9 @@ describe('harmonogram', () => {
     push('2026-12-04T12:00:00Z', (l) => { l.days![0].rolls!.charlie = 40000; });
     const r = await runScheduled(env(), at('2026-12-04T12:01:00Z'));
     expect(r.sent).toEqual(['roll:1:0:charlie', 'sum:2026-12-04']);
-    expect(sent[1].content).toContain('Dzień kompletny');
+    expect(sent[1].content).toContain('📋 **Podsumowanie dnia 1** · ✅');
     expect(sent[1].content).toContain('KONIEC SEZONU 1!** 🏆 Charlie (9 pkt)');
-    expect(sent[1].embeds[0].title).toBe('📋 Podsumowanie · Sezon 1 · Dzień 1 · 2026-12-04');
+    expect(sent[1].embeds[0].title).toBe('Sezon 1 · Koniec: 🏆 Charlie (9 pkt)');
     // next day the script archives season 1 → no second announcement
     push('2026-12-05T08:00:00Z', (l) => {
       l.archive = [{ season: 1, result: '🏆 Charlie (9 pkt)', days: l.days, rules: { quality: CONFIG.quality!, placement: { 1: 5, 2: 4, '-1': -2 }, notRolled: { quality: -1, position: 'last' }, winPoints: 8 }, roster: CONFIG.roster }];
@@ -149,7 +152,8 @@ describe('harmonogram', () => {
     const r = await runScheduled(env(), at('2026-12-04T23:45:00Z')); // 0:45 in Poland
     expect(r.sent).toEqual(['sum:2026-12-04']);
     expect(sent[0].content).toContain('zostało 15 min');
-    expect(all(sent[0].embeds)).toContain('Jeszcze bez rolla (1):** Charlie');
+    expect(sent[0].content).toContain('Jeszcze bez rolla (1): **Charlie**');
+    expect(stripAnsi(sent[0].embeds.map((e: any) => e.description).join('\n'))).toMatch(/– Charlie/);
     expect((await runScheduled(env(), at('2026-12-04T23:46:00Z'))).sent).toEqual([]);
     // Charlie rolls at 0:50 PL: still the same game day → roll message, but no second summary
     push('2026-12-04T23:50:00Z', (l) => { l.days![0].rolls!.charlie = 5000; });
@@ -184,5 +188,13 @@ describe('harmonogram', () => {
     console.log(`doba: ${changes} zmian danych, ${writes} zapisów KV`);
     expect(writes).toBeLessThanOrEqual(changes + 4);
     expect(writes).toBeGreaterThan(0);
+  });
+});
+
+describe('logi bez nicków', () => {
+  it('logSafe zamienia id wiadomości na rodzaj i liczbę', async () => {
+    const { logSafe } = await import('../src/scheduler');
+    expect(logSafe({ fetched: true, changed: true, wrote: true, sent: ['roll:7:7:alfa,bravo', 'sum:2026-12-04', 'rem:2026-12-04'] }).sent)
+      .toEqual(['roll×2', 'sum', 'rem']);
   });
 });

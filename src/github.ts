@@ -14,6 +14,11 @@ function headers(token: string, accept: string, etag?: string): Record<string, s
   return h;
 }
 
+/** HTTP error from the GitHub API; `status` lets callers treat e.g. a missing optional file (404) gently. */
+export class GitHubHttpError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
 export interface FileResult { status: number; text: string | null; etag: string | null }
 
 /** Raw file from the (private) data repo. With `etag`, an unchanged file answers 304 (doesn't use the rate limit). */
@@ -21,7 +26,7 @@ export async function getFile(token: string, s: Settings, path: string, etag?: s
   const url = `${API}/repos/${s.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(s.branch)}`;
   const r = await fetch(url, { headers: headers(token, 'application/vnd.github.raw+json', etag) });
   if (r.status === 304) return { status: 304, text: null, etag: etag || null };
-  if (!r.ok) throw new Error(ghError(r.status, path));
+  if (!r.ok) throw new GitHubHttpError(r.status, ghError(r.status, path));
   return { status: r.status, text: await r.text(), etag: r.headers.get('ETag') };
 }
 
@@ -36,9 +41,9 @@ export async function lastCommitMs(token: string, s: Settings, path: string): Pr
 }
 
 function ghError(status: number, path: string): string {
-  if (status === 401) return 'GitHub: zły lub wygasły GITHUB_TOKEN';
-  if (status === 403) return 'GitHub: brak uprawnień albo limit zapytań';
-  if (status === 404) return `GitHub: nie znaleziono ${path} (sprawdź GITHUB_REPO i uprawnienia tokenu)`;
+  if (status === 401) return 'GitHub: zły lub wygasły GITHUB_TOKEN (HTTP 401)';
+  if (status === 403) return 'GitHub: brak uprawnień albo limit zapytań (HTTP 403)';
+  if (status === 404) return `GitHub: nie znaleziono ${path} (sprawdź GITHUB_REPO i uprawnienia tokenu; HTTP 404)`;
   return `GitHub: ${path} HTTP ${status}`;
 }
 
@@ -50,6 +55,14 @@ export async function loadSnapshot(token: string, s: Settings): Promise<Snapshot
   return { config: parseJson(c.text, s.configPath) as LeagueConfig, league: parseJson(d.text, s.dataPath) as LeagueData };
 }
 
+/** Parse a data file; on a syntax error say where (line, column), never quote the content. */
 export function parseJson(text: string | null, what: string): unknown {
-  try { return JSON.parse(text || ''); } catch { throw new Error(`${what}: niepoprawny JSON`); }
+  const t = (text || '').replace(/^﻿/, '');
+  try { return JSON.parse(t); } catch (e) {
+    const m = /position (\d+)/.exec((e as Error).message);
+    const pos = m ? Number(m[1]) : t.length;
+    const before = t.slice(0, pos);
+    const where = t.trim() ? ` (linia ${before.split('\n').length}, kolumna ${pos - before.lastIndexOf('\n')})` : ' (pusty plik)';
+    throw new Error(`${what}: niepoprawny JSON${where}. Sprawdź przecinki i cudzysłowy, np. \`npm.cmd run check-config\``);
+  }
 }

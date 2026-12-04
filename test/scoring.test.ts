@@ -82,3 +82,18 @@ describe('progi rzadkości', () => {
     expect(normName('MgłaPoranna')).toBe('mgłaporanna');
   });
 });
+
+import { parseJson } from '../src/github';
+describe('parseJson: błąd składni z miejscem, bez treści pliku', () => {
+  it('brak przecinka przed nowym polem → linia i kolumna', () => {
+    const bad = '{\n  "roster": ["Alfa"],\n  "mode": "solo"\n  "botDisplay": {}\n}';
+    let msg = '';
+    try { parseJson(bad, 'config.json'); } catch (e) { msg = (e as Error).message; }
+    expect(msg).toMatch(/^config\.json: niepoprawny JSON \(linia 4, kolumna 3\)/);
+    expect(msg).not.toContain('Alfa');
+  });
+  it('BOM na początku jest akceptowany, pusty plik opisany', () => {
+    expect(parseJson('﻿{"a":1}', 'x')).toEqual({ a: 1 });
+    expect(() => parseJson('', 'config.json')).toThrow('(pusty plik)');
+  });
+});

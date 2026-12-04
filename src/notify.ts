@@ -1,18 +1,13 @@
 /** Scheduled messages (Polish): new rolls, 20:00 reminder, day summary, end of season. Pure: data in, message out. */
 import type { MessageBody } from './discord';
-import { COLOR, dayEmbed, fmtEP, fmtPts, pendingPlayers, seasonTableEmbed, type SeasonView } from './format';
+import type { SeasonView } from './format';
 import { warsawClock, warsawTime } from './gameday';
 import { lastPlacePts, playerName, standings, teamOf, winnerCore, type Row } from './scoring';
+import { ansiBlock, COLOR, fitEmbeds, fmtPts, leagueEmbeds, pendingPlayers, rollLines, teamColor } from './view';
 
 /** Season-table positions: { key: 1-based place }. */
 export function rankMap(v: SeasonView): Record<string, number> {
   return Object.fromEntries(standings(v.X, v.model).map((s, i) => [s.key, i + 1]));
-}
-
-function moveTxt(before: number | undefined, after: number): string {
-  if (before == null) return `tabela: ${after}.`;
-  if (before === after) return `tabela: ${after}. (bez zmian)`;
-  return `tabela: ${before}. → ${after}. (${after < before ? '▲' : '▼'}${Math.abs(before - after)})`;
 }
 
 /** "🎲 Nowy roll" — one message for every roll that appeared in one data update. */
@@ -22,22 +17,19 @@ export function newRollsMessage(v: SeasonView, rows: Row[], prevRanks: Record<st
   const ranks = rankMap(v);
   const tOf = teamOf(X);
   const teamMode = X.mode === 'teams' && X.teams.length > 0;
-  const lines = rows.map((r) => {
-    const team = teamMode && tOf.has(r.key) ? ` · drużyna ${X.teams[tOf.get(r.key)!].name}` : '';
-    const head = `**${playerName(X, r.key)}** · ${r.tier!.name} · ${fmtEP(r.ep!)} EP${team}`;
-    const pts = r.win
-      ? `👑 **${r.tier!.name.toUpperCase()}**: wygrana sezonu, gdy dzień będzie kompletny · miejsce #${r.rank} (${fmtPts(r.position)})`
-      : `jakość ${fmtPts(r.quality)} · miejsce #${r.rank} (${fmtPts(r.position)}) · dniówka **${fmtPts(r.daily)}**`;
-    return `${head}\n${pts} · ${moveTxt(prevRanks ? prevRanks[r.key] : undefined, ranks[r.key])}`;
+  const cards = rows.map((r) => {
+    const ti = teamMode && tOf.has(r.key) ? tOf.get(r.key)! : null;
+    return rollLines(X, r, prevRanks ? prevRanks[r.key] : undefined, ranks[r.key],
+      ti != null ? X.teams[ti].name : undefined, ti != null ? teamColor(X, ti, v.teamColors) : undefined).join('\n');
   });
   const rolled = (model.perDay[di] || []).filter((r) => !r.missed).length;
   return {
-    embeds: [{
+    embeds: fitEmbeds([{
       title: rows.length > 1 ? `🎲 Nowe rolle (${rows.length})` : '🎲 Nowy roll',
-      description: lines.join('\n\n').slice(0, 4000),
+      description: ansiBlock(cards.join('\n\n').split('\n')),
       color: rows.some((r) => r.win) ? COLOR.gold : COLOR.info,
-      footer: { text: `Sezon ${X.season} · dzień ${di + 1} · zrolowało ${rolled}/${X.roster.length} · miejsca w dniu mogą się jeszcze zmienić` },
-    }],
+      footer: { text: `Sezon ${X.season} · dzień ${di + 1} · zrolowało ${rolled}/${X.roster.length} · miejsca w dniu mogą się zmienić` },
+    }]),
   };
 }
 
@@ -60,7 +52,7 @@ export function reminderMessage(v: SeasonView, players: Map<string, string>, upd
   if (!pending.length) return null;
   const ids: string[] = [];
   const who = pending.map((k) => {
-    const id = players.get(k);
+    const id = players.get(k); // PLAYER_MAP is keyed by the original nick, pings go by Discord id
     if (id) { ids.push(id); return `<@${id}>`; }
     return `**${playerName(X, k)}**`;
   });
@@ -72,18 +64,19 @@ export function reminderMessage(v: SeasonView, players: Map<string, string>, upd
   };
 }
 
-/** Day summary: when the day becomes complete, or (fallback) shortly before the reset. */
+/** Day summary: when the day becomes complete, or (fallback) shortly before the reset. Full league view. */
 export function summaryMessage(v: SeasonView, gameDay: string, fallback: boolean, minutesLeft?: number): MessageBody {
   const { X, model } = v;
   const di = X.days.length - 1;
-  const day = dayEmbed(v, di, gameDay);
-  day.title = `📋 Podsumowanie · ${day.title}`;
-  const table = seasonTableEmbed(v);
   let content = fallback
-    ? `⏳ Do końca dnia gry ${minutesLeft != null ? `zostało ${Math.round(minutesLeft)} min` : 'zostało niewiele czasu'}, a nie wszyscy zrolowali. Kto nie zrobi tego przed resetem, dostanie karę za brak rolla.`
-    : '✅ Wszyscy zrolowali (albo mają brak rolla). Dzień kompletny.';
+    ? `📋 **Podsumowanie dnia ${di + 1}** · ⏳ do końca dnia gry ${minutesLeft != null ? `zostało ${Math.round(minutesLeft)} min` : 'zostało niewiele czasu'}, a nie wszyscy zrolowali. Kto nie zrobi tego przed resetem, dostanie karę za brak rolla.`
+    : `📋 **Podsumowanie dnia ${di + 1}** · ✅ wszyscy zrolowali (albo mają brak rolla), dzień kompletny.`;
+  if (fallback) {
+    const pending = pendingPlayers(X, model, di); // names only, no pings in the summary
+    if (pending.length) content += `\nJeszcze bez rolla (${pending.length}): ${pending.map((k) => `**${playerName(X, k)}**`).join(', ')}`;
+  }
   if (model.ended && model.ended.day === di) content += `\n🏆 **KONIEC SEZONU ${X.season}!** ${winnerCore(X, model.ended, model)}`;
-  return { content, embeds: [day, table] };
+  return { content, embeds: fitEmbeds(leagueEmbeds(X, model, v.archived, di, gameDay, { teamColors: v.teamColors }), content.length) };
 }
 
 /** Today's game day never made it into the data (nobody opened TODAY). */
@@ -98,5 +91,6 @@ export function noDataSummary(gameDay: string, minutesLeft: number, updatedAt: n
 export function seasonEndMessage(v: SeasonView): MessageBody {
   const { X, model } = v;
   const result = model.ended ? winnerCore(X, model.ended, model) : X.result || 'zakończony';
-  return { content: `🏁 **Koniec sezonu ${X.season}!** ${result}`, embeds: [seasonTableEmbed(v)] };
+  const content = `🏁 **Koniec sezonu ${X.season}!** ${result}`;
+  return { content, embeds: fitEmbeds(leagueEmbeds(X, model, true, X.days.length - 1, undefined, { teamColors: v.teamColors }), content.length) };
 }

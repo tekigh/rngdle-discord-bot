@@ -11,9 +11,14 @@ export interface Env {
   GITHUB_BRANCH?: string;
   CONFIG_PATH?: string;
   DATA_PATH?: string;
+  GIMPSON_PATH?: string;
   DAY_RESET_UTC?: string;
   REMINDER_TIME?: string;
   SUMMARY_FALLBACK_MINUTES?: string;
+  /** Discord user id allowed to use /podglad (a secret) */
+  OWNER_ID?: string;
+  /** One-off self-test: runs once per value (off when empty). */
+  SELFTEST_ID?: string;
   /** JSON: { "rngdle nick": "discord user id" } */
   PLAYER_MAP?: string;
 }
@@ -26,6 +31,7 @@ export interface Settings {
   branch: string;
   configPath: string;
   dataPath: string;
+  gimpsonPath: string;
   resetUtcMin: number;
   reminderMin: number;
   fallbackMin: number;
@@ -42,6 +48,7 @@ export function settings(env: Env): Settings {
     branch: env.GITHUB_BRANCH || 'main',
     configPath: env.CONFIG_PATH || 'config.json',
     dataPath: env.DATA_PATH || 'data/league.json',
+    gimpsonPath: env.GIMPSON_PATH || 'gimpson.txt',
     resetUtcMin: parseHHMM(env.DAY_RESET_UTC || '00:00'),
     reminderMin: parseHHMM(env.REMINDER_TIME || '20:00'),
     fallbackMin: Number.isFinite(fallback) && fallback > 0 && fallback < 600 ? fallback : 15,

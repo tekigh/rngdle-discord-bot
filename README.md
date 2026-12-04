@@ -12,7 +12,8 @@ Bot Discord dla ligi znajomych w [RNGdle](https://rngdle.com), działający jako
 ### Co robi bot
 Wyniki ligi zbiera skrypt Tampermonkey (nie jest częścią tego repo): kiedy ktoś otworzy ranking znajomych na rngdle.com, skrypt zapisuje rolle do **prywatnego** repozytorium GitHub (`config.json` + `data/league.json`). Bot tylko **czyta** te pliki i:
 
-- odpowiada na komendy **`/tabela`**, **`/dzien`**, **`/sezon`**, **`/zasady`** (także dla zakończonych sezonów z archiwum),
+- odpowiada na komendy **`/tabela`**, **`/dzien`**, **`/sezon`**, **`/zasady`** (także dla zakończonych sezonów z archiwum) i **`/gimpson`**; odpowiedzi są **publiczne**, a tylko komunikaty błędów („Ups…”) i `/podglad` (test właściciela) widzi wyłącznie wpisujący,
+- odpowiada losową linią z pliku `gimpson.txt`, gdy ktoś oznaczy bota (@Gimpson) na kanale ligi,
 - ogłasza **nowe rolle**: kto, jaka rzadkość, punkty za jakość i miejsce, zmiana pozycji w tabeli (bez duplikatów),
 - o **20:00** czasu polskiego pinguje graczy, którzy jeszcze nie zrolowali (a jeśli z dzisiaj nie ma danych, prosi o otwarcie TODAY, bez pingów),
 - wysyła **podsumowanie dnia**, gdy wszyscy zrolowali; awaryjnie 15 minut przed resetem dnia, z listą graczy, którzy dostaną karę,
@@ -21,27 +22,65 @@ Wyniki ligi zbiera skrypt Tampermonkey (nie jest częścią tego repo): kiedy kt
 Punktacja jest wiernym portem logiki ze skryptu (jakość rolla według EP, punkty za miejsce liczone względem całego rosteru, kara za brak rolla, tryb solo i drużynowy, insta win za Legendary). Zasady **nie są wpisane w kod**: bieżący sezon czyta je z `config.json`, zakończone sezony z własnego wpisu w archiwum.
 
 ### Przykładowe wiadomości
-(wymyślone nicki)
+(wymyślone nicki). Tabele są w blokach ```` ```ansi ````, więc Discord pokazuje je w kolorach: plusy na zielono, minusy na czerwono, zera na szaro, drużyny w swoich kolorach. Linie mają najwyżej ~56 znaków, za długie nazwy są ucinane „…”.
 
-> **🎲 Nowy roll**
-> **KostkaLosu** · Anomaly · 40 000 EP
-> jakość +4 · miejsce #1 (+5) · dniówka **+9** · tabela: 3. → 1. (▲2)
-> *Sezon 5 · dzień 12 · zrolowało 6/9 · miejsca w dniu mogą się jeszcze zmienić*
+`/tabela` (tryb drużynowy), tytuł `Sezon 4 · Lider: Rakiety 38/50`:
+```
+DRUŻYNY · do 50
+     DRUŻYNA     SEZON DZIEŃ
+1. ● Rakiety (3)   +38    +0
+     Sowa, Jeż, Lis
+2. ● Smoki (3)     +28   +12
+     Wilk, Kret, Łoś
+```
+Pod spodem `SOLO` (miejsce, nick, punkty) i `DZIEŃ N`, a w stopce `Zrolowało 5/7 · 2026-11-04`.
+
+`/dzien`:
+```
+DZIEŃ 3
+   GRACZ       RZADKOŚĆ   JAK POZ DZIEŃ
+#1 Zolty_Kot   Anomaly     +4  +5    +9
+#2 KostkaLosu  Anomaly     +4  +4    +8
+#6 Pan Kot     brak rolla  -1  -2    -3
+ – MgłaPoranna czeka        ·   ·     ·
+```
+
+Nowy roll:
+```
+KostkaLosu · Anomaly · 40 000 EP
+jakość +4 · miejsce #1 +5 · dniówka +9
+tabela: 3. → 1. ▲2
+```
 
 > ⏰ Jeszcze bez rolla (2/9): @Zolty_Kot, **Rzutnik**
 > Brak rolla do końca dnia = -3 pkt. *ostatnia aktualizacja danych: 2026-12-04 18:42*
 
-> ✅ Wszyscy zrolowali (albo mają brak rolla). Dzień kompletny.
+> 📋 **Podsumowanie dnia 12** · ✅ wszyscy zrolowali (albo mają brak rolla), dzień kompletny.
 > 🏆 **KONIEC SEZONU 5!** 🏆 KostkaLosu (52 pkt)
 
-`/dzien`:
-```
-    Gracz       Rzadkość        EP  Jak.  Msc  Dzień
-#1  Zolty_Kot   Anomaly     31 000    +4   +5     +9
-#2  KostkaLosu  Anomaly     31 000    +4   +4     +8
-#3  Rzutnik     Trash          900    +5   +3     +8
-#9  Pan Kot 🎲  brak rolla            -1   -2     -3
-```
+### Gimpson: `/gimpson` i oznaczenia
+- Plik `gimpson.txt` (ścieżka: zmienna `GIMPSON_PATH`) leży w **repo danych**, nie w tym repo. Format: zwykły tekst UTF-8, **jedna linia = jedna wiadomość**, puste linie i linie zaczynające się od `#` są pomijane, linia max ~1900 znaków. Przykład:
+  ```
+  # teksty Gimpsona
+  Pierwsza linia
+  Druga linia
+  ```
+- Bez pliku: `/gimpson` i odpowiedź na oznaczenie mówią krótko „Gimpson dziś milczy (brak pliku z tekstami).”.
+- Oznaczenia: cron co minutę pobiera nowe wiadomości kanału ligi (1 zapytanie, `after=<ostatnie id>`), odpowiada na te z oznaczeniem bota (nie botom, max 3 odpowiedzi na minutę, odpowiedź nikogo nie pinguje). Ostatnie id trafia do KV tylko przy zmianie: od razu po odpowiedzi, a bez odpowiedzi najwyżej co 10 minut.
+- Uprawnienia bota na kanale ligi: **View Channel**, **Read Message History**, **Send Messages**. Uprzywilejowany **Message Content Intent nie jest potrzebny**: bot czyta tylko listę oznaczeń, a treść wiadomości, w których jest oznaczony, Discord i tak udostępnia.
+
+### Opcjonalne pola w `config.json`
+- `teams[].color`: kolor drużyny w tabelach, np. `"#4dabf7"`. Jest mapowany na najbliższy z 8 kolorów ANSI Discorda. Bez tego pola bot używa palety skryptu w kolejności drużyn.
+- `botDisplay`: nazwy pokazywane **tylko w wiadomościach bota** (dane, punkty i pingi się nie zmieniają):
+  ```json
+  "botDisplay": {
+    "names": { "nazwa w danych": "nazwa w wiadomościach" },
+    "blockedWords": ["fragment"]
+  }
+  ```
+  - `names`: dokładna nazwa gracza albo drużyny (bez rozróżniania wielkości liter) → nazwa do pokazania.
+  - `blockedWords`: fragmenty; jeśli nazwa zawiera fragment (bez wielkości liter, cyfry i znaki zamiast liter też się liczą, np. `0`→`o`, `1`→`i`, `3`→`e`), bot pokazuje `Gracz N` / `Drużyna N` (N = kolejność w `config.json`). Wpis w `names` ma pierwszeństwo.
+  - Brak pola = bez zmian. Zły format = jedno ostrzeżenie w logach (bez treści) i brak zamian. `/podglad` pokazuje, ile nazw zamieniono.
 
 ### Architektura
 - **Worker** obsługuje komendy jako *HTTP interactions*: weryfikuje podpis Ed25519 (Web Crypto), od razu odpowiada „myśli…”, a potem pobiera dane z GitHuba i podmienia odpowiedź.
@@ -162,7 +201,8 @@ npm test
 ### What it does
 League results are collected by a Tampermonkey userscript (not part of this repo): whenever somebody opens the friends leaderboard on rngdle.com, it saves the rolls to a **private** GitHub repository (`config.json` + `data/league.json`). The bot only **reads** those files and:
 
-- answers **`/tabela`** (standings), **`/dzien`** (day results), **`/sezon`** (season overview), **`/zasady`** (scoring rules), also for finished seasons,
+- answers **`/tabela`** (standings), **`/dzien`** (day results), **`/sezon`** (season overview), **`/zasady`** (scoring rules), also for finished seasons, and **`/gimpson`**; replies are **public**, only errors and the owner's `/podglad` test are ephemeral,
+- replies with a random line from `gimpson.txt` (data repo, one line per message, `#` = comment) when somebody mentions the bot; needs View Channel, Read Message History and Send Messages, but **not** the privileged Message Content intent,
 - announces **new rolls**: who, which rarity, quality and placement points, change of position in the table (no duplicates),
 - at **20:00 Polish time** pings players who haven't rolled yet (or, if there is no data for today at all, asks somebody to open TODAY, without pings),
 - posts the **day summary** as soon as everybody has rolled; as a fallback 15 minutes before the daily reset, listing who will get the no-roll penalty,
@@ -170,7 +210,13 @@ League results are collected by a Tampermonkey userscript (not part of this repo
 
 Scoring is a faithful port of the userscript's logic (roll quality by EP tier, placement points relative to the whole roster, no-roll penalty, solo and team mode, Legendary insta win). **No rule is hard-coded**: the current season reads them from `config.json`, finished seasons from their own archive entry.
 
-Example messages are shown in the Polish section above (the bot speaks Polish).
+Example messages are shown in the Polish section above (the bot speaks Polish). Tables are sent in ```` ```ansi ```` blocks (colored on Discord, max ~56 characters per line).
+
+### Optional `config.json` fields
+- `teams[].color`: team color, e.g. `"#4dabf7"`, mapped to the closest of Discord's 8 ANSI colors (default: the userscript palette in team order).
+- `botDisplay`: display names used **only in the bot's messages** (data, points and pings are unchanged):
+  `{"names": {"name in data": "name to show"}, "blockedWords": ["fragment"]}`.
+  `names` matches the exact player/team name, case-insensitive. `blockedWords` matches fragments (case-insensitive, with digit/symbol look-alikes such as `0`→`o`, `1`→`i`, `3`→`e`); a match is shown as `Gracz N` / `Drużyna N` (N = order in `config.json`) unless it has a `names` entry. Missing field = no change; invalid format = one log warning (without content) and no replacements.
 
 ### Architecture
 - The **Worker** handles slash commands as *HTTP interactions*: it verifies the Ed25519 signature with Web Crypto, replies "thinking…" right away, then fetches the data from GitHub and edits the reply.
