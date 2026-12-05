@@ -19,6 +19,10 @@ let kv: Map<string, string>;
 let writes: number;
 let sent: Array<Record<string, any>>;
 let ghCalls: string[];
+/** QuickChart fake: 'down' (default, so the text messages are tested as before) or 'png'; uploadStatus = Discord's answer to a file */
+let qc: 'down' | 'png';
+let uploadStatus: number;
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 7, 7]);
 
 const etagOf = (s: string) => `"${s.length}-${Array.from(s).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)}"`;
 
@@ -35,7 +39,7 @@ function env(extra: Partial<Env> = {}): Env {
 
 beforeEach(() => {
   repo = { config: structuredClone(CONFIG), league: { season: 1, days: [], archive: [] }, commitMs: Date.parse('2026-12-01T10:00:00Z') };
-  kv = new Map(); writes = 0; sent = []; ghCalls = [];
+  kv = new Map(); writes = 0; sent = []; ghCalls = []; qc = 'down'; uploadStatus = 200;
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const h = (init?.headers || {}) as Record<string, string>;
     if (url.startsWith('https://api.github.com/')) {
@@ -46,7 +50,15 @@ beforeEach(() => {
       if (h['If-None-Match'] === etag) return new Response(null, { status: 304 });
       return new Response(body, { headers: { ETag: etag } });
     }
-    if (url === 'https://discord.com/api/v10/channels/CH/messages') { sent.push(JSON.parse(String(init!.body))); return new Response('{}'); }
+    if (url.startsWith('https://quickchart.io/')) return qc === 'png' ? new Response(PNG) : new Response('x', { status: 503 });
+    if (url === 'https://discord.com/api/v10/channels/CH/messages') {
+      if (init!.body instanceof FormData) {
+        if (uploadStatus !== 200) return new Response('{}', { status: uploadStatus });
+        sent.push({ ...JSON.parse(String(init!.body.get('payload_json'))), __file: (init!.body.get('files[0]') as File).size });
+        return new Response('{}');
+      }
+      sent.push(JSON.parse(String(init!.body))); return new Response('{}');
+    }
     return new Response('?', { status: 404 });
   }));
 });
@@ -103,6 +115,49 @@ describe('harmonogram', () => {
     });
     const r2 = await runScheduled(env(), at('2026-12-05T08:01:00Z'));
     expect(r2.sent).toEqual(['roll:2:0:alfa']);
+  });
+
+  it('podsumowanie z grafiką: PNG jako załącznik + zwięzły tekst; pojedynczy roll zostaje tekstem; log bez nazw', async () => {
+    qc = 'png';
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    push('2026-12-04T09:00:00Z', (l) => { l.days = [{ date: '2026-12-03', rolls: { alfa: 1, bravo: 2, charlie: 3 } }, { date: '2026-12-04', rolls: { alfa: 12000, bravo: 3000 } }]; });
+    await runScheduled(env(), at('2026-12-04T10:00:00Z'));
+    push('2026-12-04T12:00:00Z', (l) => { l.days![1].rolls!.charlie = 40000; });
+    const r = await runScheduled(env(), at('2026-12-04T12:01:00Z'));
+    expect(r.sent).toEqual(['roll:1:1:charlie', 'sum:2026-12-04']);
+    expect(sent[0].__file).toBeUndefined(); // roll: text
+    expect(sent[0].embeds[0].description).toContain('```ansi');
+    expect(sent[1].__file).toBe(PNG.length);
+    expect(sent[1].attachments).toEqual([{ id: 0, filename: 'wykres.png' }]);
+    expect(sent[1].embeds[0].image.url).toBe('attachment://wykres.png');
+    expect(sent[1].content).toContain('📋 **Podsumowanie dnia 2**');
+    expect(sent[1].content).toContain('Lider: **');
+    expect(sent[1].content).toContain('Top dnia: 1. **Charlie**');
+    expect(sent[1].content).toContain('Zmiany w tabeli: ▲');
+    expect(sent[1].nonce).toBeTruthy();
+    expect(sent[1].allowed_mentions).toEqual({ parse: [] });
+    const line = log.mock.calls.map((c) => JSON.stringify(c)).find((c) => c.includes('obrazek'))!;
+    expect(line).toMatch(/"ms":\d+/);
+    expect(line).toMatch(/"kb":/);
+    expect(line).not.toMatch(/alfa|bravo|charlie/i);
+    log.mockRestore();
+  });
+
+  it('podsumowanie: QuickChart nie działa albo Discord odrzuca plik → tekst ANSI z notką', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const mode of ['down', 'reject'] as const) {
+      sent = []; kv = new Map(); repo.league = { season: 1, days: [], archive: [] };
+      qc = mode === 'down' ? 'down' : 'png'; uploadStatus = mode === 'reject' ? 400 : 200;
+      push('2026-12-04T09:00:00Z', (l) => { l.days = [{ date: '2026-12-04', rolls: { alfa: 12000, bravo: 3000 } }]; });
+      await runScheduled(env(), at('2026-12-04T10:00:00Z'));
+      push('2026-12-04T12:00:00Z', (l) => { l.days![0].rolls!.charlie = 40000; });
+      const r = await runScheduled(env(), at('2026-12-04T12:01:00Z'));
+      expect(r.sent).toContain('sum:2026-12-04');
+      const sum = sent.find((m) => String(m.content).includes('Podsumowanie'))!;
+      expect(sum.content).toContain('wykres chwilowo niedostępny');
+      expect(sum.embeds[0].description).toContain('```ansi');
+    }
+    warn.mockRestore();
   });
 
   it('koniec sezonu widoczny dopiero w archiwum (kary) → ogłoszenie', async () => {

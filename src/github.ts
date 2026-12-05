@@ -66,3 +66,16 @@ export function parseJson(text: string | null, what: string): unknown {
     throw new Error(`${what}: niepoprawny JSON${where}. Sprawdź przecinki i cudzysłowy, np. \`npm.cmd run check-config\``);
   }
 }
+
+/* config.json cache per isolate (autocomplete must answer within 3 s; an unchanged file answers 304) */
+let cfgCache: { key: string; etag: string | null; config: LeagueConfig } | null = null;
+export function resetConfigCache(): void { cfgCache = null; }
+
+export async function loadConfigCached(token: string, s: Settings): Promise<LeagueConfig> {
+  const key = `${s.repo}/${s.branch}/${s.configPath}`;
+  const etag = cfgCache?.key === key ? cfgCache.etag ?? undefined : undefined;
+  const f = await getFile(token, s, s.configPath, etag);
+  if (f.status === 304 && cfgCache) return cfgCache.config;
+  cfgCache = { key, etag: f.etag, config: parseJson(f.text, s.configPath) as LeagueConfig };
+  return cfgCache.config;
+}

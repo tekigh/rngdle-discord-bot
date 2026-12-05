@@ -2,7 +2,7 @@
 import type { Embed } from './discord';
 import { applyDisplay, type DisplayStats } from './display';
 import {
-  computeSeason, ctxArchive, ctxCurrent, leader, placementFor, lastPlacePts, playerName, winnerCore,
+  computeSeason, ctxArchive, ctxCurrent, leader, normName, placementFor, lastPlacePts, playerName, winnerCore,
   type Ctx, type LeagueConfig, type LeagueData, type SeasonModel,
 } from './scoring';
 import { width } from './text';
@@ -32,6 +32,8 @@ export interface SeasonView {
   display: DisplayStats;
   /** team colors from config.json (optional "color" per team) */
   teamColors: Array<string | undefined>;
+  /** player colors from league.json "colors" (nick color on the website), by player key */
+  playerColors: Record<string, string>;
 }
 
 export function seasonNumbers(league: LeagueData): number[] {
@@ -45,15 +47,17 @@ export function seasonNumbers(league: LeagueData): number[] {
 export function pickSeason(config: LeagueConfig, league: LeagueData, season?: number | null): SeasonView | string {
   const cur = ctxCurrent(config, league);
   const colors = (config.teams || []).map((t) => (t && typeof t.color === 'string' ? t.color : undefined));
+  const playerColors: Record<string, string> = {};
+  for (const [k, c] of Object.entries(league.colors || {})) if (typeof c === 'string') playerColors[normName(k)] = c;
   if (season == null || season === cur.season) {
     const d = applyDisplay(cur, config.botDisplay);
-    return { X: d.X, model: computeSeason(cur, false), archived: false, display: d.stats, teamColors: colors };
+    return { X: d.X, model: computeSeason(cur, false), archived: false, display: d.stats, teamColors: colors, playerColors };
   }
   const a = (league.archive || []).slice().reverse().find((x) => Number(x.season) === season);
   if (!a) return `Nie ma sezonu ${season}. Dostępne: ${seasonNumbers(league).join(', ')}.`;
   const X = ctxArchive(a, config);
   const d = applyDisplay(X, config.botDisplay);
-  return { X: d.X, model: computeSeason(X, true), archived: true, display: d.stats, teamColors: (a.teams || []).map((t) => t.color) };
+  return { X: d.X, model: computeSeason(X, true), archived: true, display: d.stats, teamColors: (a.teams || []).map((t) => t.color), playerColors };
 }
 
 const teamMode = (X: Ctx) => X.mode === 'teams' && X.teams.length > 0;

@@ -5,6 +5,7 @@
  * and one KV write if the state changed.
  */
 import { sendMessage, type MessageBody } from './discord';
+import { summaryImageReply } from './images';
 import { settings, type Env } from './env';
 import { pickSeason, type SeasonView } from './format';
 import { gameDayOf, minutesToReset, warsawClock, warsawDue } from './gameday';
@@ -15,7 +16,8 @@ import { loadState, playerMap, saveState, sha1, type BotState } from './state';
 
 const prevDay = (d: string): string => new Date(Date.parse(d + 'T00:00:00Z') - 86_400_000).toISOString().slice(0, 10);
 
-interface Outgoing { id: string; msg: MessageBody }
+/** `summary`: send as the league image (the text msg is its fallback). */
+interface Outgoing { id: string; msg: MessageBody; summary?: string }
 
 export interface RunReport { fetched: boolean; changed: boolean; sent: string[]; wrote: boolean }
 
@@ -82,13 +84,13 @@ export async function runScheduled(env: Env, nowMs: number): Promise<RunReport> 
   if (bootstrap) {
     if (latestGD && n && model.complete[n - 1]) st.summarized = latestGD; // don't re-announce an old day
   } else if (latestGD && n && model.complete[n - 1] && st.summarized !== latestGD && recent) {
-    out.push({ id: `sum:${latestGD}`, msg: summaryMessage(v, latestGD, false) });
+    out.push({ id: `sum:${latestGD}`, msg: summaryMessage(v, latestGD, false), summary: latestGD });
     st.summarized = latestGD;
     if (model.ended && model.ended.day === n - 1) st.seasonAnnounced = Math.max(st.seasonAnnounced ?? 0, X.season);
   }
   if (fallbackDue && st.summarized !== today) {
     out.push(latestGD === today
-      ? { id: `sum:${today}`, msg: summaryMessage(v, today, true, minsLeft) }
+      ? { id: `sum:${today}`, msg: summaryMessage(v, today, true, minsLeft), summary: today }
       : { id: `nodata-sum:${today}`, msg: noDataSummary(today, minsLeft, st.updatedAt) });
     st.summarized = today;
   }
@@ -121,7 +123,19 @@ export async function runScheduled(env: Env, nowMs: number): Promise<RunReport> 
 
   // 7. send first, save after: if Discord fails, the next run retries (the nonce stops duplicates in Discord)
   for (const o of out) {
-    await sendMessage(env.DISCORD_TOKEN, env.DISCORD_CHANNEL_ID, { ...o.msg, nonce: (await sha1(o.id)).slice(0, 25), enforce_nonce: true });
+    const nonce = { nonce: (await sha1(o.id)).slice(0, 25), enforce_nonce: true };
+    if (o.summary) {
+      const r = await summaryImageReply(v, o.summary, o.msg, env.QUICKCHART_KEY);
+      try {
+        await sendMessage(env.DISCORD_TOKEN, env.DISCORD_CHANNEL_ID, { ...r.msg, ...nonce });
+      } catch (e) {
+        if (!r.msg.files) throw e;
+        console.warn('summary image upload failed, sending text', (e as Error).message);
+        await sendMessage(env.DISCORD_TOKEN, env.DISCORD_CHANNEL_ID, { ...r.text, ...nonce });
+      }
+    } else {
+      await sendMessage(env.DISCORD_TOKEN, env.DISCORD_CHANNEL_ID, { ...o.msg, ...nonce });
+    }
     report.sent.push(o.id);
   }
   report.wrote = await saveState(env, st, raw);

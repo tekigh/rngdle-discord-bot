@@ -4,6 +4,7 @@ import worker from '../src/index';
 import type { Env } from '../src/env';
 import { editOriginal } from '../src/discord';
 import commandDefs from '../src/commands.json';
+import { fictionalLeague } from './fictional';
 
 const hex = (b: ArrayBuffer | Uint8Array | JsonWebKey) => Array.from(new Uint8Array(b as ArrayBuffer), (x) => x.toString(16).padStart(2, '0')).join('');
 const kp = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
@@ -116,7 +117,15 @@ describe('endpoint interakcji', () => {
 
 describe('widoczność odpowiedzi', () => {
   const snap = (cases as Record<string, { config: unknown; league: unknown }>)['solo-basic'];
-  const playerCommands = (commandDefs as Array<{ name: string }>).map((c) => c.name).filter((n) => n !== 'podglad');
+  type Def = { name: string; options?: Array<{ type: number; name: string; options?: Array<{ name: string }> }> };
+  const playerCommands = (commandDefs as Def[]).map((c) => c.name).filter((n) => n !== 'podglad');
+  /** A valid call: commands with subcommands get each subcommand (a player option = the first roster player). */
+  const sampleCalls = (name: string): Array<[string, Array<Record<string, unknown>>]> => {
+    const def = (commandDefs as Def[]).find((c) => c.name === name)!;
+    const subs = (def.options || []).filter((o) => o.type === 1);
+    if (!subs.length) return [[name, []]];
+    return subs.map((sub) => [`${name} ${sub.name}`, [{ type: 1, name: sub.name, options: (sub.options || []).some((o) => o.name === 'nick') ? [{ name: 'nick', value: '#0' }] : [] }]]);
+  };
   type Call = { url: string; method: string; body: Record<string, unknown> | null };
   function stub(githubOk: boolean) {
     const calls: Call[] = [];
@@ -129,7 +138,7 @@ describe('widoczność odpowiedzi', () => {
     }));
     return calls;
   }
-  async function run(name: string, options: Array<{ name: string; value: number | string }> = [], e: Env = env) {
+  async function run(name: string, options: Array<Record<string, unknown>> = [], e: Env = env) {
     const { c, waits } = ctx();
     const r = await worker.fetch(await signed({ type: 2, application_id: 'APP', token: 'TOK', member: { user: { id: '123456789012345678' } }, data: { name, options } }), e, c);
     const first = await r.json();
@@ -140,19 +149,20 @@ describe('widoczność odpowiedzi', () => {
   it('lista komend gracza pochodzi z commands.json (każda nowa komenda trafia do testu)', () => {
     expect(playerCommands).toEqual(expect.arrayContaining(['tabela', 'dzien', 'sezon', 'zasady']));
   });
-  for (const name of playerCommands) {
-    it(`/${name}: publicznie (typ 5 bez flagi 64, edycja bez flag)`, async () => {
+  for (const [label, options] of playerCommands.flatMap(sampleCalls)) {
+    const name = label.split(' ')[0];
+    it(`/${label}: publicznie (typ 5 bez flagi 64, edycja bez flag)`, async () => {
       const calls = stub(true);
-      const first = await run(name);
+      const first = await run(name, options);
       expect(first).toEqual({ type: 5 });
       expect(calls.map((c) => c.method)).toEqual(['PATCH']);
       expect(calls[0].url).toBe('https://discord.com/api/v10/webhooks/APP/TOK/messages/@original');
       expect(calls[0].body!.flags).toBeUndefined();
       expect(JSON.stringify(calls[0].body)).not.toContain('"title":"Ups"');
     });
-    it(`/${name}: błąd („Ups…”) tylko dla wpisującego: usunięcie publicznego „myśli…” + efemeryczna wiadomość`, async () => {
+    it(`/${label}: błąd („Ups…”) tylko dla wpisującego: usunięcie publicznego „myśli…” + efemeryczna wiadomość`, async () => {
       const calls = stub(false);
-      await run(name);
+      await run(name, options);
       expect(calls.map((c) => c.method)).toEqual(['DELETE', 'POST']);
       expect(calls[1].url).toBe('https://discord.com/api/v10/webhooks/APP/TOK');
       expect(calls[1].body!.flags).toBe(64);
@@ -170,5 +180,110 @@ describe('widoczność odpowiedzi', () => {
     const first = await run('podglad', [{ name: 'typ', value: 'podsumowanie' }], { ...env, OWNER_ID: '123456789012345678' } as Env);
     expect(first).toEqual({ type: 5, data: { flags: 64 } });
     expect(calls.map((c) => c.method)).toEqual(['PATCH']);
+  });
+});
+
+describe('/wykres przez endpoint', () => {
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9, 9, 9]);
+  const snap = fictionalLeague({ days: 6 });
+  type Call = { url: string; method: string; body: unknown };
+  function stub(o: { quickchart: 'png' | 'down'; upload?: number }) {
+    const calls: Call[] = [];
+    let kvWrites = 0;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method || 'GET';
+      if (url.includes('quickchart.io')) { calls.push({ url, method, body: null }); return o.quickchart === 'png' ? new Response(PNG) : new Response('x', { status: 429 }); }
+      if (url.includes('discord.com')) {
+        calls.push({ url, method, body: init?.body instanceof FormData ? init.body : JSON.parse(String(init?.body ?? 'null')) });
+        if (init?.body instanceof FormData && o.upload) return new Response('{}', { status: o.upload });
+        return new Response('{}');
+      }
+      if (url.includes('/contents/config.json')) return new Response(JSON.stringify(snap.config), { headers: { ETag: '"c1"' } });
+      if (url.includes('/contents/data/league.json')) return new Response(JSON.stringify(snap.league));
+      return new Response('nope', { status: 404 });
+    }));
+    const e = { ...env, STATE: { get: async () => null, put: async () => { kvWrites++; } } } as unknown as Env;
+    return { calls, e, kv: () => kvWrites };
+  }
+  const call = (options: unknown[]) => ({ type: 2, application_id: 'APP', token: 'TOK', member: { user: { id: '123456789012345678' } }, data: { name: 'wykres', options } });
+  async function go(e: Env, body: unknown) {
+    const { c, waits } = ctx();
+    const r = await worker.fetch(await signed(body), e, c);
+    const first = await r.json();
+    await Promise.all(waits);
+    return first as { type: number; data?: { choices?: Array<{ name: string; value: string }> } };
+  }
+
+  it('autouzupełnianie (typ 4 → 8): nazwy wyświetlane z rosteru, bez zapisu do KV', async () => {
+    const s = stub({ quickchart: 'png' });
+    const r = await go(s.e, { type: 4, application_id: 'APP', token: 'TOK', data: { name: 'wykres', options: [{ type: 1, name: 'gracz', options: [{ type: 3, name: 'nick', value: 'kot', focused: true }] }] } });
+    expect(r).toEqual({ type: 8, data: { choices: [{ name: 'Zolty_Kot', value: '#1' }, { name: 'Pan Kot', value: '#4' }] } });
+    expect(s.kv()).toBe(0);
+  });
+  it('z PNG: publiczna edycja multipart z załącznikiem', async () => {
+    const s = stub({ quickchart: 'png' });
+    expect(await go(s.e, call([{ type: 1, name: 'gracz', options: [{ name: 'nick', value: '#0' }, { name: 'typ', value: 'punkty' }] }]))).toEqual({ type: 5 });
+    const edit = s.calls.filter((c) => c.url.includes('discord.com'));
+    expect(edit.map((c) => c.method)).toEqual(['PATCH']);
+    const form = edit[0].body as FormData;
+    const payload = JSON.parse(String(form.get('payload_json')));
+    expect(payload.embeds[0].image.url).toBe('attachment://wykres.png');
+    expect(payload.flags).toBeUndefined();
+    expect((form.get('files[0]') as File).size).toBe(PNG.length);
+    expect(s.kv()).toBe(0);
+  });
+  it('QuickChart nie działa: tekst ANSI + notka (nie błąd)', async () => {
+    const s = stub({ quickchart: 'down' });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await go(s.e, call([{ type: 1, name: 'gracz', options: [{ name: 'nick', value: '#0' }] }]));
+    const edit = s.calls.filter((c) => c.url.includes('discord.com'));
+    expect(edit.map((c) => c.method)).toEqual(['PATCH']);
+    expect((edit[0].body as { content: string }).content).toContain('wykres chwilowo niedostępny');
+    warn.mockRestore();
+  });
+  it('Discord odrzuca załącznik: druga edycja samym tekstem', async () => {
+    const s = stub({ quickchart: 'png', upload: 400 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await go(s.e, call([{ type: 1, name: 'gracz', options: [{ name: 'nick', value: '#0' }] }]));
+    const edit = s.calls.filter((c) => c.url.includes('discord.com'));
+    expect(edit.map((c) => c.method)).toEqual(['PATCH', 'PATCH']);
+    expect((edit[1].body as { content: string }).content).toContain('wykres chwilowo niedostępny');
+    warn.mockRestore();
+  });
+  it('/tabela i /dzien z PNG: publiczna edycja multipart z grafiką widoku ligi', async () => {
+    for (const name of ['tabela', 'dzien']) {
+      const s = stub({ quickchart: 'png' });
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      expect(await go(s.e, { ...call([]), data: { name, options: [] } })).toEqual({ type: 5 });
+      const edit = s.calls.filter((c) => c.url.includes('discord.com'));
+      expect(edit.map((c) => c.method)).toEqual(['PATCH']);
+      const payload = JSON.parse(String((edit[0].body as FormData).get('payload_json')));
+      expect(payload.embeds[0].image.url).toBe('attachment://wykres.png');
+      expect(payload.flags).toBeUndefined();
+      log.mockRestore();
+    }
+  });
+  it('/podglad typ:podsumowanie: grafika efemerycznie (flaga 64 w typie 5), oznaczona [TEST], bez KV', async () => {
+    const s = stub({ quickchart: 'png' });
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const e = { ...s.e, OWNER_ID: '123456789012345678' } as Env;
+    const first = await go(e, { type: 2, application_id: 'APP', token: 'TOK', member: { user: { id: '123456789012345678' } }, data: { name: 'podglad', options: [{ name: 'typ', value: 'podsumowanie' }] } });
+    expect(first).toEqual({ type: 5, data: { flags: 64 } });
+    const edit = s.calls.filter((c) => c.url.includes('discord.com'));
+    expect(edit.map((c) => c.method)).toEqual(['PATCH']);
+    const payload = JSON.parse(String((edit[0].body as FormData).get('payload_json')));
+    expect(payload.content).toMatch(/^\*\*\[TEST\]\*\*/);
+    expect(payload.embeds[0].image.url).toBe('attachment://wykres.png');
+    expect(payload.allowed_mentions).toEqual({ parse: [] });
+    expect(s.kv()).toBe(0);
+    log.mockRestore();
+  });
+  it('bez nicku i bez wpisu w PLAYER_MAP: efemeryczna prośba o nick', async () => {
+    const s = stub({ quickchart: 'png' });
+    await go(s.e, call([{ type: 1, name: 'gracz', options: [] }]));
+    const d = s.calls.filter((c) => c.url.includes('discord.com'));
+    expect(d.map((c) => c.method)).toEqual(['DELETE', 'POST']);
+    expect((d[1].body as { flags: number }).flags).toBe(64);
+    expect(s.calls.some((c) => c.url.includes('quickchart'))).toBe(false);
   });
 });

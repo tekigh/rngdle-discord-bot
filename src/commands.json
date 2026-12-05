@@ -59,6 +59,57 @@
     ]
   },
   {
+    "name": "wykres",
+    "description": "Wykresy sezonu (obrazek)",
+    "options": [
+      {
+        "type": 1,
+        "name": "gracz",
+        "description": "Wykres jednego gracza: jakość, miejsca, punkty",
+        "options": [
+          {
+            "type": 3,
+            "name": "nick",
+            "description": "Gracz (domyślnie Ty)",
+            "required": false,
+            "autocomplete": true
+          },
+          {
+            "type": 3,
+            "name": "typ",
+            "description": "Co pokazać (domyślnie wszystko)",
+            "required": false,
+            "choices": [
+              {
+                "name": "wszystko",
+                "value": "wszystko"
+              },
+              {
+                "name": "jakość",
+                "value": "jakosc"
+              },
+              {
+                "name": "miejsca",
+                "value": "miejsca"
+              },
+              {
+                "name": "punkty",
+                "value": "punkty"
+              }
+            ]
+          },
+          {
+            "type": 4,
+            "name": "sezon",
+            "description": "Numer sezonu (archiwum)",
+            "required": false,
+            "min_value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "gimpson",
     "description": "Gimpson coś powie"
   },

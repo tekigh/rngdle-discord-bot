@@ -14,3 +14,4 @@ dist/
 rngdle-liga/
 # Local-only tests and data (previews, real data)
 test/private/
+.preview/

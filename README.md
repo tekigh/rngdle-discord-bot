@@ -14,6 +14,7 @@ Wyniki ligi zbiera skrypt Tampermonkey (nie jest częścią tego repo): kiedy kt
 
 - odpowiada na komendy **`/tabela`**, **`/dzien`**, **`/sezon`**, **`/zasady`** (także dla zakończonych sezonów z archiwum) i **`/gimpson`**; odpowiedzi są **publiczne**, a tylko komunikaty błędów („Ups…”) i `/podglad` (test właściciela) widzi wyłącznie wpisujący,
 - odpowiada losową linią z pliku `gimpson.txt`, gdy ktoś oznaczy bota (@Gimpson) na kanale ligi,
+- rysuje **grafiki**: `/tabela`, `/dzien` i podsumowanie dnia jako obrazek wyglądający jak panel ze skryptu, `/wykres gracz` (jakość, miejsca, punkty dzień po dniu); szczegóły niżej w „Grafiki i wykresy”,
 - ogłasza **nowe rolle**: kto, jaka rzadkość, punkty za jakość i miejsce, zmiana pozycji w tabeli (bez duplikatów),
 - o **20:00** czasu polskiego pinguje graczy, którzy jeszcze nie zrolowali (a jeśli z dzisiaj nie ma danych, prosi o otwarcie TODAY, bez pingów),
 - wysyła **podsumowanie dnia**, gdy wszyscy zrolowali; awaryjnie 15 minut przed resetem dnia, z listą graczy, którzy dostaną karę,
@@ -68,6 +69,14 @@ tabela: 3. → 1. ▲2
 - Bez pliku: `/gimpson` i odpowiedź na oznaczenie mówią krótko „Gimpson dziś milczy (brak pliku z tekstami).”.
 - Oznaczenia: cron co minutę pobiera nowe wiadomości kanału ligi (1 zapytanie, `after=<ostatnie id>`), odpowiada na te z oznaczeniem bota (nie botom, max 3 odpowiedzi na minutę, odpowiedź nikogo nie pinguje). Ostatnie id trafia do KV tylko przy zmianie: od razu po odpowiedzi, a bez odpowiedzi najwyżej co 10 minut.
 - Uprawnienia bota na kanale ligi: **View Channel**, **Read Message History**, **Send Messages**. Uprzywilejowany **Message Content Intent nie jest potrzebny**: bot czyta tylko listę oznaczeń, a treść wiadomości, w których jest oznaczony, Discord i tak udostępnia.
+
+### Grafiki i wykresy
+- Obrazki rysuje darmowy [QuickChart](https://quickchart.io) (Chart.js v4): worker wysyła konfigurację wykresu (zapytanie POST), dostaje PNG i dołącza go do wiadomości jako załącznik. Do QuickChart trafiają tylko **nazwy po botDisplay** i punkty, nigdy oryginalne nicki, ID ani tokeny.
+- Widok ligi (`/tabela`, `/dzien`, podsumowanie dnia) jest rysowany adnotacjami Chart.js na pustym wykresie (czysty JSON, bez funkcji), 640 px szerokości, gęstość 2×. Emoji w nazwach są na obrazku pomijane. Powiadomienie o pojedynczym rollu zostaje tekstowe.
+- `/wykres gracz [nick] [typ: wszystko | jakość | miejsca | punkty] [sezon]`: nick z podpowiedzi (nazwy wyświetlane), bez nicku: wpisujący (wg `PLAYER_MAP`). Rzadkość widać po kolorze punktu i legendzie, dzień bez rolla to szary krzyżyk / szary słupek.
+- Gdy QuickChart nie odpowie w 5 s, zwróci błąd (np. limit zapytań) albo liga jest za duża na obrazek (> 3000 px wysokości), bot wysyła dotychczasowy tekst ANSI z notką „_(wykres chwilowo niedostępny)_”.
+- Opcjonalny sekret `QUICKCHART_KEY` (płatny plan QuickChart) zdejmuje limit zapytań; bez niego działa darmowy plan.
+- Podgląd na fikcyjnych danych: `npm.cmd run preview-charts` (pliki w `.preview/`). Nowe komendy trzeba zarejestrować: `npm.cmd run register`.
 
 ### Opcjonalne pola w `config.json`
 - `teams[].color`: kolor drużyny w tabelach, np. `"#4dabf7"`. Jest mapowany na najbliższy z 8 kolorów ANSI Discorda. Bez tego pola bot używa palety skryptu w kolejności drużyn.
@@ -203,6 +212,7 @@ League results are collected by a Tampermonkey userscript (not part of this repo
 
 - answers **`/tabela`** (standings), **`/dzien`** (day results), **`/sezon`** (season overview), **`/zasady`** (scoring rules), also for finished seasons, and **`/gimpson`**; replies are **public**, only errors and the owner's `/podglad` test are ephemeral,
 - replies with a random line from `gimpson.txt` (data repo, one line per message, `#` = comment) when somebody mentions the bot; needs View Channel, Read Message History and Send Messages, but **not** the privileged Message Content intent,
+- draws **images** with the free QuickChart service (PNG attached to the message): `/tabela`, `/dzien` and the day summary look like the userscript panel, `/wykres gracz` charts one player; only display names (after botDisplay) are sent; when QuickChart fails the usual ANSI text is sent with a short note; optional secret `QUICKCHART_KEY` lifts QuickChart's rate limit,
 - announces **new rolls**: who, which rarity, quality and placement points, change of position in the table (no duplicates),
 - at **20:00 Polish time** pings players who haven't rolled yet (or, if there is no data for today at all, asks somebody to open TODAY, without pings),
 - posts the **day summary** as soon as everybody has rolled; as a fallback 15 minutes before the daily reset, listing who will get the no-roll penalty,

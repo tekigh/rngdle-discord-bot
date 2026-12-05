@@ -21,6 +21,8 @@ export interface Env {
   SELFTEST_ID?: string;
   /** JSON: { "rngdle nick": "discord user id" } */
   PLAYER_MAP?: string;
+  /** optional QuickChart API key (paid plan, lifts the rate limit); without it the free plan is used */
+  QUICKCHART_KEY?: string;
 }
 
 /** Missing or wrong bot configuration (shown to the user as is). */

@@ -1,5 +1,5 @@
 import type { MessageBody } from './discord';
-import { dayEmbedsFor, errorEmbed, pickSeason, rulesEmbed, seasonInfoEmbed, seasonTableEmbeds } from './format';
+import { dayEmbedsFor, errorEmbed, pickSeason, rulesEmbed, seasonInfoEmbed, seasonTableEmbeds, type SeasonView } from './format';
 import type { Snapshot } from './github';
 
 export type Options = Record<string, number | string | boolean | undefined>;
@@ -32,4 +32,18 @@ export function runCommand(name: string, opts: Options, snap: Snapshot, dayLabel
     default:
       return { embeds: [errorEmbed(`Nieznana komenda /${name}`)] };
   }
+}
+
+/** Season view, day index and date label shown by /tabela or /dzien (null when the command answers with an error). */
+export function tableTarget(name: string, opts: Options, snap: Snapshot, dayLabel?: DayLabel): { v: SeasonView; di: number; date?: string } | null {
+  if (name !== 'tabela' && name !== 'dzien') return null;
+  const v = pickSeason(snap.config, snap.league, typeof opts.sezon === 'number' ? opts.sezon : null);
+  if (typeof v === 'string') return null;
+  const n = v.X.days.length;
+  if (!n) return name === 'tabela' ? { v, di: -1 } : null;
+  const want = name === 'dzien' && typeof opts.numer === 'number' ? opts.numer : null;
+  if (want != null && (want < 1 || want > n)) return null;
+  const di = want == null ? n - 1 : want - 1;
+  const d = v.X.days[di].date;
+  return { v, di, date: (dayLabel && dayLabel(v.X.season, di, d)) || d || undefined };
 }
