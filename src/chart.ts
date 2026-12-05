@@ -165,3 +165,115 @@ export function playerChart(p: PlayerChartInput): ChartSpec {
     },
   };
 }
+
+/* ── /wykres global ── */
+export type GlobalView = 'punkty' | 'miejsca' | 'druzyny';
+export const GLOBAL_VIEWS: GlobalView[] = ['punkty', 'miejsca', 'druzyny'];
+const GLOBAL_TITLE: Record<GlobalView, string> = { punkty: 'punkty sezonu', miejsca: 'miejsce w tabeli', druzyny: 'punkty drużyn' };
+
+export interface GlobalLine {
+  name: string;
+  color: string;
+  /** one value per day; null = no point (pending) */
+  values: Array<number | null>;
+  /** per day: no roll that day (drawn as a gray cross) */
+  missed?: boolean[];
+}
+
+const endLabel = (name: string) => (Array.from(name).length > 12 ? Array.from(name).slice(0, 11).join('').trimEnd() + '…' : name);
+
+/** Several lines over the season (players or teams), the name at the end of each line (colors may repeat), legend below. */
+export function globalChart(o: { season: number; view: GlobalView; days: number; lines: GlobalLine[]; goal?: number | null; maxRank?: number }): ChartSpec {
+  const labels = Array.from({ length: o.days }, (_, i) => String(i + 1));
+  const many = o.lines.length > 10;
+  // drawn in reverse (the first line = leader on top, and its end label wins over overlapping ones); legend reversed back
+  const datasets = o.lines.slice().reverse().map((l) => {
+    const idx = l.values.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);
+    const last = idx[idx.length - 1];
+    return {
+      type: 'line', label: l.name, borderColor: l.color, backgroundColor: l.color, borderWidth: 2.5, tension: 0, clip: 12,
+      data: idx.map((i) => ({ x: labels[i], y: l.values[i], label: endLabel(l.name) })),
+      pointRadius: idx.map((i) => (l.missed?.[i] ? 6 : 3)),
+      pointStyle: idx.map((i) => (l.missed?.[i] ? 'crossRot' : 'circle')),
+      pointBorderColor: idx.map((i) => (l.missed?.[i] ? STYLE.missed : l.color)),
+      pointBackgroundColor: idx.map((i) => (l.missed?.[i] ? 'rgba(0,0,0,0)' : l.color)),
+      pointBorderWidth: idx.map((i) => (l.missed?.[i] ? 2.5 : 1)),
+      // name at the line's last point (lines may share a color)
+      // 'auto' hides a name that would overlap another one
+      datalabels: { display: idx.map((i) => (i === last ? 'auto' : false)), align: 'right', anchor: 'end', offset: 4, color: l.color, font: font(12, 'bold'), clamp: true },
+    };
+  });
+  if (o.lines.some((l) => l.missed?.some(Boolean))) {
+    datasets.unshift({ type: 'line', label: 'brak rolla', data: [], borderColor: STYLE.missed, backgroundColor: 'rgba(0,0,0,0)', borderWidth: 2 } as never);
+  }
+  const y: Record<string, unknown> = { grid: { color: STYLE.grid }, ticks: ticks(), title: axisTitle(GLOBAL_TITLE[o.view]) };
+  if (o.view === 'miejsca') Object.assign(y, { reverse: true, min: 1, max: Math.max(2, o.maxRank ?? 2), ticks: ticks({ stepSize: 1, precision: 0 }) });
+  else y.grace = '5%';
+  const annotations: Record<string, unknown> = {};
+  // the goal line only once somebody is near it; far away it would squash all the lines (then it's in the title)
+  const top = Math.max(0, ...o.lines.flatMap((l) => l.values.filter((x): x is number => x != null)));
+  const showGoal = o.goal != null && top >= 0.6 * o.goal;
+  if (showGoal) {
+    annotations.goal = {
+      type: 'line', yScaleID: 'y', yMin: o.goal, yMax: o.goal, borderColor: STYLE.muted, borderWidth: 1.5, borderDash: [6, 4],
+      label: { display: true, content: `cel ${o.goal}`, position: 'start', color: STYLE.text, backgroundColor: STYLE.grid, font: font(12) },
+    };
+  }
+  const legendRows = Math.ceil((o.lines.length + 1) / 4);
+  return {
+    width: WIDTH,
+    height: 520 + (many ? legendRows * 24 : 0),
+    chart: {
+      type: 'line',
+      data: { labels, datasets },
+      options: {
+        animation: false,
+        layout: { padding: { top: 4, right: 90, bottom: 4, left: 4 } }, // room for the end-of-line names
+        plugins: {
+          title: { display: true, text: `Sezon ${o.season} · ${GLOBAL_TITLE[o.view]}${o.goal != null && !showGoal ? ` (cel ${o.goal})` : ''}`, color: STYLE.text, font: font(17, 'bold'), padding: { top: 6, bottom: 8 } },
+          legend: { display: true, reverse: true, position: many ? 'bottom' : 'top', labels: { color: STYLE.text, font: font(13), boxWidth: 14, boxHeight: 14, padding: 10 } },
+          datalabels: { display: false },
+          annotation: { annotations },
+          tooltip: { enabled: false },
+        },
+        scales: {
+          x: { type: 'category', grid: { color: STYLE.grid }, ticks: ticks({ maxRotation: 0, autoSkip: true, autoSkipPadding: 6 }), title: axisTitle('dzień sezonu') },
+          y,
+        },
+      },
+    },
+  };
+}
+
+/* ── /gracz: rarity distribution (small horizontal bars) ── */
+export function rarityChart(o: { season: number; name: string; rarity: Array<{ id: string; name: string; count: number }>; missed: number }): ChartSpec {
+  const rows = [...o.rarity.map((r) => ({ label: r.name, count: r.count, color: tierHex(r.id) })), ...(o.missed ? [{ label: 'brak rolla', count: o.missed, color: 'rgba(128,132,142,0.35)' }] : [])];
+  return {
+    width: 640,
+    height: 90 + rows.length * 34,
+    chart: {
+      type: 'bar',
+      data: {
+        labels: rows.map((r) => r.label),
+        datasets: [{
+          data: rows.map((r) => r.count), backgroundColor: rows.map((r) => r.color), borderColor: rows.map((r) => (r.label === 'brak rolla' ? STYLE.missed : r.color)),
+          borderWidth: 1.5, borderRadius: 4, barPercentage: 0.8,
+          datalabels: { display: true, anchor: 'end', align: 'end', color: STYLE.text, font: font(13, 'bold') },
+        }],
+      },
+      options: {
+        indexAxis: 'y',
+        animation: false,
+        layout: { padding: { top: 4, right: 36, bottom: 4, left: 4 } },
+        plugins: {
+          title: { display: true, text: `Sezon ${o.season} · ${o.name} · rzadkość rolli`, color: STYLE.text, font: font(16, 'bold'), padding: { top: 6, bottom: 8 } },
+          legend: { display: false }, tooltip: { enabled: false }, datalabels: { display: false },
+        },
+        scales: {
+          x: { beginAtZero: true, grid: { color: STYLE.grid }, ticks: ticks({ precision: 0 }), title: axisTitle('liczba dni') },
+          y: { grid: { display: false }, ticks: ticks({ font: font(14, 'bold') }) },
+        },
+      },
+    },
+  };
+}

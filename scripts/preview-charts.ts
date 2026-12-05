@@ -8,7 +8,9 @@ import { pickSeason, type SeasonView } from '../src/format';
 import { DISCORD_FILE_MAX, renderChart } from '../src/quickchart';
 import { normName } from '../src/scoring';
 import { fictionalLeague } from '../test/fictional';
-import { playerChartSpec } from '../src/wykres';
+import { globalChartSpec, playerChartSpec } from '../src/wykres';
+import { rarityChart } from '../src/chart';
+import { playerStats } from '../src/stats';
 import { leagueImageSpec } from '../src/leagueimg';
 
 const out = process.argv[2] || 'chart-preview';
@@ -18,8 +20,14 @@ const snap = fictionalLeague({ days: 24, openLastDay: true });
 const v = pickSeason(snap.config, snap.league) as SeasonView;
 const jobs: Array<[string, ReturnType<typeof playerChartSpec>]> = [];
 const only = process.argv[3];
+const bv0 = () => { const b = fictionalLeague({ days: 16, teams: true, big: true, seed: 3 }); return pickSeason(b.config, b.league) as SeasonView; };
 for (const kind of PLAYER_KINDS) jobs.push([`gracz-${kind}`, playerChartSpec(v, normName('Kostka'), kind)]);
 jobs.push(['gracz-wszystko-2', playerChartSpec(v, normName('Pan Kot'), 'wszystko')]);
+for (const view of ['punkty', 'miejsca', 'druzyny'] as const) {
+  const g = globalChartSpec(view === 'druzyny' ? bv0() : v, view);
+  if (typeof g !== 'string') jobs.push([`global-${view}`, g]);
+}
+{ const st = playerStats(v.X, v.model, normName('Kostka')); jobs.push(['gracz-rzadkosc', rarityChart({ season: 5, name: 'Kostka', rarity: st.rarity, missed: st.missed })]); }
 // league view images: 14 players in 7 teams, and solo
 const big = fictionalLeague({ days: 9, teams: true, big: true, openLastDay: true, seed: 11 });
 const bv = pickSeason(big.config, big.league) as SeasonView;

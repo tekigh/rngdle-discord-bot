@@ -123,7 +123,7 @@ describe('widoczność odpowiedzi', () => {
   const sampleCalls = (name: string): Array<[string, Array<Record<string, unknown>>]> => {
     const def = (commandDefs as Def[]).find((c) => c.name === name)!;
     const subs = (def.options || []).filter((o) => o.type === 1);
-    if (!subs.length) return [[name, []]];
+    if (!subs.length) return [[name, (def.options || []).some((o) => o.name === 'nick') ? [{ name: 'nick', value: '#0' }] : []]];
     return subs.map((sub) => [`${name} ${sub.name}`, [{ type: 1, name: sub.name, options: (sub.options || []).some((o) => o.name === 'nick') ? [{ name: 'nick', value: '#0' }] : [] }]]);
   };
   type Call = { url: string; method: string; body: Record<string, unknown> | null };

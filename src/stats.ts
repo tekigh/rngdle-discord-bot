@@ -69,3 +69,100 @@ export function playerSeries(X: Ctx, model: SeasonModel, key: string): PlayerDay
     };
   });
 }
+
+/** Team totals after each day (frozen after the season's end). */
+export function teamTotalsByDay(X: Ctx, model: SeasonModel): number[][] {
+  const t = X.teams.map(() => 0);
+  const end = model.ended ? model.ended.day : Infinity;
+  return model.perDayTeam.map((day, i) => { if (i <= end) day.forEach((v, k) => { t[k] += v; }); return [...t]; });
+}
+
+export interface DayRef { day: number; daily: number; tierName: string | null; missed: boolean; win: boolean }
+
+export interface PlayerStats {
+  key: string;
+  /** season table place and points */
+  tableRank: number;
+  total: number;
+  /** team index and share of the team's points (team mode) */
+  team: number | null;
+  teamShare: number | null;
+  /** days that count for the season and are decided (not pending) */
+  days: number;
+  rolled: number;
+  missed: number;
+  avgDayRank: number | null;
+  wins: number;
+  podiums: number;
+  best: DayRef | null;
+  worst: DayRef | null;
+  /** longest run of days with daily points > 0, and the run going on now */
+  longestPlus: number;
+  currentPlus: number;
+  bestRoll: { ep: number; tierName: string; day: number } | null;
+  medianEP: number | null;
+  qualityPts: number;
+  positionPts: number;
+  avgDaily: number | null;
+  /** league averages over the same days: daily points, day place (rolls only) */
+  leagueAvgDaily: number | null;
+  leagueAvgDayRank: number | null;
+  /** roll counts per tier id (tiers in order), plus missed days */
+  rarity: Array<{ id: string; name: string; count: number }>;
+}
+
+const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+const median = (a: number[]) => {
+  if (!a.length) return null;
+  const s = a.slice().sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/** All /gracz numbers for one player; only days that count for the season and are decided (no pending day). */
+export function playerStats(X: Ctx, model: SeasonModel, key: string): PlayerStats {
+  const series = playerSeries(X, model, key).filter((d) => d.counted && !d.pending);
+  const rolled = series.filter((d) => !d.missed);
+  const ranks = tableRanksByDay(X, model);
+  const lastDay = model.perDay.length - 1;
+  const tOf = new Map<string, number>();
+  X.teams.forEach((t, i) => t.members.forEach((k) => { if (!tOf.has(k)) tOf.set(k, i); }));
+  const teamMode = X.mode === 'teams' && X.teams.length > 0;
+  const team = teamMode && tOf.has(key) ? tOf.get(key)! : null;
+  const total = model.totals[key] ?? 0;
+  const ref = (d: PlayerDay): DayRef => ({ day: d.day, daily: d.daily, tierName: d.tierName, missed: d.missed, win: d.win });
+  let best: PlayerDay | null = null, worst: PlayerDay | null = null;
+  for (const d of series) { if (!best || d.daily > best.daily) best = d; if (!worst || d.daily < worst.daily) worst = d; }
+  let run = 0, longest = 0;
+  for (const d of series) { run = d.daily > 0 ? run + 1 : 0; longest = Math.max(longest, run); }
+  const top = rolled.reduce<PlayerDay | null>((a, d) => (!a || (d.ep ?? 0) > (a.ep ?? 0) ? d : a), null);
+  // league averages over the same (counted, decided) days
+  const dayIdx = new Set(series.map((d) => d.day));
+  const allRows = model.perDay.filter((_, i) => dayIdx.has(i)).flat();
+  const rolledRows = allRows.filter((r) => !r.missed);
+  return {
+    key,
+    tableRank: lastDay >= 0 ? ranks[lastDay][key] ?? X.roster.length : 1,
+    total,
+    team,
+    teamShare: team != null && model.teamTotals[team] ? total / model.teamTotals[team] : null,
+    days: series.length,
+    rolled: rolled.length,
+    missed: series.length - rolled.length,
+    avgDayRank: avg(rolled.map((d) => d.dayRank!)),
+    wins: rolled.filter((d) => d.dayRank === 1).length,
+    podiums: rolled.filter((d) => (d.dayRank ?? 99) <= 3).length,
+    best: best ? ref(best) : null,
+    worst: worst ? ref(worst) : null,
+    longestPlus: longest,
+    currentPlus: run,
+    bestRoll: top && top.ep != null ? { ep: top.ep, tierName: top.tierName || '?', day: top.day } : null,
+    medianEP: median(rolled.map((d) => d.ep!)),
+    qualityPts: series.reduce((a, d) => a + d.quality, 0),
+    positionPts: series.reduce((a, d) => a + d.position, 0),
+    avgDaily: avg(series.map((d) => d.daily)),
+    leagueAvgDaily: avg(allRows.map((r) => r.daily)),
+    leagueAvgDayRank: avg(rolledRows.map((r) => r.rank)),
+    rarity: X.tiers.map((t) => ({ id: t.id, name: t.name, count: rolled.filter((d) => d.tierId === t.id).length })).filter((r) => r.count > 0),
+  };
+}

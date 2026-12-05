@@ -7,7 +7,7 @@ import { loadConfigCached, loadSnapshot } from './github';
 import { gimpsonCommand } from './gimpson';
 import { buildPreview } from './preview';
 import { dayLabelFromState, loadState, playerMap } from './state';
-import { autocompleteChoices, parseKind, playerChartReply, resolvePlayer, type ChartReply } from './wykres';
+import { autocompleteChoices, globalChartReply, playerCardReply, parseKind, parseView, playerChartReply, resolvePlayer, type ChartReply } from './wykres';
 
 interface InteractionOption { type?: number; name: string; value?: number | string | boolean; focused?: boolean; options?: InteractionOption[] }
 
@@ -118,13 +118,14 @@ async function chartCommand(env: Env, it: Interaction, opts: Options): Promise<C
   const snap = await loadSnapshot(env.GITHUB_TOKEN, s);
   const v = pickSeason(snap.config, snap.league, typeof opts.sezon === 'number' ? opts.sezon : null);
   if (typeof v === 'string') return { embeds: [errorEmbed(v)] };
-  if (opts.sub === 'gracz') {
+  if (opts.sub === 'gracz' || opts.cmd === 'gracz') {
     const typed = typeof opts.nick === 'string' ? opts.nick : undefined;
     const players = typed ? new Map<string, string>() : await playerMap(env); // reads only
     const who = resolvePlayer(v, snap.config, typed, it.member?.user?.id ?? it.user?.id ?? '', players);
     if (typeof who === 'string') return { embeds: [errorEmbed(who)] };
-    return playerChartReply(v, who.key, parseKind(opts.typ), env.QUICKCHART_KEY);
+    return opts.cmd === 'gracz' ? playerCardReply(v, who.key, env.QUICKCHART_KEY) : playerChartReply(v, who.key, parseKind(opts.typ), env.QUICKCHART_KEY);
   }
+  if (opts.sub === 'global') return globalChartReply(v, parseView(opts.widok), env.QUICKCHART_KEY);
   return { embeds: [errorEmbed('Nieznany rodzaj wykresu.')] };
 }
 
@@ -136,8 +137,8 @@ async function respond(env: Env, it: Interaction, name: string, opts: Options): 
   try {
     const s = settings(env);
     if (name === 'gimpson') msg = await gimpsonCommand(env.GITHUB_TOKEN, s);
-    else if (name === 'wykres') {
-      const r = await chartCommand(env, it, opts);
+    else if (name === 'wykres' || name === 'gracz') {
+      const r = await chartCommand(env, it, name === 'gracz' ? { ...opts, cmd: 'gracz' } : opts);
       if (isChartReply(r)) { msg = r.msg; text = r.msg.files ? r.text : null; } else msg = r;
     } else {
       const [snap, label] = await Promise.all([loadSnapshot(env.GITHUB_TOKEN, s), dayLabelFromState(env)]);

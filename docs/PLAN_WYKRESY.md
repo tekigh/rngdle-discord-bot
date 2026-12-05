@@ -1,6 +1,6 @@
 # Plan: wykresy i obrazki (etap C)
 
-Stan: plan zaktualizowany wg decyzji z 2026-12-05. Kolejność: `/wykres gracz` (wdrożone) → grafika widoku ligi w `/tabela`, `/dzien` i podsumowaniu (wdrożone) → `/wykres global` → `/gracz`.
+Stan: plan zaktualizowany wg decyzji z 2026-12-05. Kolejność: `/wykres gracz` (wdrożone) → grafika widoku ligi w `/tabela`, `/dzien` i podsumowaniu (wdrożone) → `/wykres global` (wdrożone) → `/gracz` (wdrożone).
 
 ## 1. Jak powstaje obrazek
 1. Worker liczy dane (czyste funkcje, bez I/O) i buduje konfigurację **Chart.js v4**.

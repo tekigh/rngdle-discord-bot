@@ -106,6 +106,60 @@
             "min_value": 1
           }
         ]
+      },
+      {
+        "type": 1,
+        "name": "global",
+        "description": "Wykres całej ligi: punkty, miejsca albo drużyny",
+        "options": [
+          {
+            "type": 3,
+            "name": "widok",
+            "description": "Co pokazać (domyślnie punkty)",
+            "required": false,
+            "choices": [
+              {
+                "name": "punkty",
+                "value": "punkty"
+              },
+              {
+                "name": "miejsca",
+                "value": "miejsca"
+              },
+              {
+                "name": "drużyny",
+                "value": "druzyny"
+              }
+            ]
+          },
+          {
+            "type": 4,
+            "name": "sezon",
+            "description": "Numer sezonu (archiwum)",
+            "required": false,
+            "min_value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "gracz",
+    "description": "Karta statystyk gracza",
+    "options": [
+      {
+        "type": 3,
+        "name": "nick",
+        "description": "Gracz (domyślnie Ty)",
+        "required": false,
+        "autocomplete": true
+      },
+      {
+        "type": 4,
+        "name": "sezon",
+        "description": "Numer sezonu (archiwum)",
+        "required": false,
+        "min_value": 1
       }
     ]
   },

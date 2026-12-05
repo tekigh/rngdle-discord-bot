@@ -3,15 +3,15 @@
  * QuickChart is unavailable. Player names are always display names (botDisplay); autocomplete values are
  * roster positions ("#3"), so the original nick never appears in a choice.
  */
-import { PLAYER_KINDS, playerChart, playerHex, type ChartSpec, type PlayerChartKind } from './chart';
+import { GLOBAL_VIEWS, globalChart, rarityChart, PLAYER_KINDS, playerChart, playerHex, type ChartSpec, type GlobalView, type PlayerChartKind } from './chart';
 import type { Embed, MessageBody } from './discord';
 import { applyDisplay } from './display';
-import { errorEmbed, type SeasonView } from './format';
+import { errorEmbed, seasonTableEmbeds, type SeasonView } from './format';
 import { renderChart } from './quickchart';
-import { ctxCurrent, normName, playerName, type LeagueConfig } from './scoring';
-import { playerSeries, type PlayerDay } from './stats';
+import { ctxCurrent, leader, normName, playerName, standings, type LeagueConfig } from './scoring';
+import { playerSeries, playerStats, tableRanksByDay, teamTotalsByDay, totalsByDay, type DayRef, type PlayerDay, type PlayerStats } from './stats';
 import { ANSI, cutW } from './text';
-import { COLOR, fitEmbeds, fmtEP, fmtPts, ptsColor, table, tierPaint, type Cell } from './view';
+import { COLOR, fitEmbeds, fmtEP, fmtPts, ptsColor, table, TEAM_PALETTE, tierPaint, type Cell } from './view';
 
 export const CHART_FILE = 'wykres.png';
 export const NO_CHART = '_(wykres chwilowo niedostępny)_';
@@ -121,3 +121,97 @@ export async function playerChartReply(v: SeasonView, key: string, kind: PlayerC
 }
 
 export { errorEmbed };
+
+/* ── /wykres global ── */
+export const parseView = (raw: unknown): GlobalView => (GLOBAL_VIEWS.includes(raw as GlobalView) ? (raw as GlobalView) : 'punkty');
+
+/** Chart spec for /wykres global, or an error text (team view in a solo season, no days yet). */
+export function globalChartSpec(v: SeasonView, view: GlobalView): ChartSpec | string {
+  const { X, model } = v;
+  const n = X.days.length;
+  if (!n) return `Sezon ${X.season} nie ma jeszcze żadnego dnia.`;
+  if (view === 'druzyny') {
+    if (!teamMode(v)) return `Sezon ${X.season} jest w trybie solo: nie ma punktów drużyn. Spróbuj \`widok:punkty\`.`;
+    const tt = teamTotalsByDay(X, model);
+    return globalChart({
+      season: X.season, view, days: n, goal: X.teamWinPoints,
+      lines: X.teams.map((t, i) => ({ name: t.name, color: v.teamColors[i] || TEAM_PALETTE[i % TEAM_PALETTE.length], values: tt.map((d) => d[i]) })),
+    });
+  }
+  const ranks = tableRanksByDay(X, model);
+  const totals = totalsByDay(X, model);
+  const order = standings(X, model).map((s) => s.key); // legend in table order
+  return globalChart({
+    season: X.season, view, days: n, goal: view === 'punkty' && !teamMode(v) ? X.rules.winPoints : null, maxRank: X.roster.length,
+    lines: order.map((key) => {
+      const rows = model.perDay.map((d) => d.find((r) => r.key === key));
+      return {
+        name: playerName(X, key), color: playerHex(X, v.playerColors, key),
+        values: rows.map((r, i) => (r ? (view === 'miejsca' ? ranks[i][key] : totals[i][key]) : null)),
+        missed: rows.map((r) => !!r?.missed),
+      };
+    }),
+  });
+}
+
+export async function globalChartReply(v: SeasonView, view: GlobalView, quickchartKey?: string): Promise<ChartReply | MessageBody> {
+  const spec = globalChartSpec(v, view);
+  if (typeof spec === 'string') return { embeds: [errorEmbed(spec)] };
+  const text = seasonTableEmbeds(v);
+  const r = await renderChart(spec, quickchartKey);
+  if (!r.png) console.warn('quickchart', r.reason);
+  const titles: Record<GlobalView, string> = { punkty: 'punkty sezonu', miejsca: 'miejsce w tabeli po każdym dniu', druzyny: 'punkty drużyn' };
+  const lead = leader(v.X, v.model);
+  const summary = v.model.ended ? `Sezon rozstrzygnięty w dniu ${v.model.ended.day + 1}.` : lead ? `Lider: **${lead.name}** ${lead.points}/${lead.target} pkt · dni: ${v.X.days.length}` : '';
+  return chartMessage(`Sezon ${v.X.season} · ${titles[view]}`, summary, r.png, text);
+}
+
+/* ── /gracz: stats card ── */
+const f1 = (x: number | null) => (x == null ? '—' : x.toFixed(1).replace('.', ','));
+const pct = (x: number | null) => (x == null ? '—' : `${Math.round(x * 100)}%`);
+const dayTxt = (d: DayRef | null) => (d ? `${fmtPts(d.daily)} (dzień ${d.day + 1}${d.missed ? ', brak rolla' : d.tierName ? `, ${d.win ? 'WIN' : d.tierName}` : ''})` : '—');
+const vs = (me: number | null, lg: number | null, lowerBetter = false) => {
+  if (me == null || lg == null) return '';
+  const better = lowerBetter ? me < lg : me > lg;
+  return me === lg ? ' (= średnia)' : better ? ' ▲ lepiej niż średnia' : ' ▼ gorzej niż średnia';
+};
+
+export function playerCardEmbed(v: SeasonView, st: PlayerStats): Embed {
+  const { X } = v;
+  const goal = teamMode(v) ? '' : `/${X.rules.winPoints}`;
+  const fields: Array<{ name: string; value: string; inline?: boolean }> = [
+    { name: 'Tabela', value: `**${st.tableRank}.** miejsce · **${st.total}${goal}** pkt`, inline: true },
+  ];
+  if (st.team != null) fields.push({ name: 'Drużyna', value: `**${X.teams[st.team].name}** · ${pct(st.teamShare)} punktów drużyny`, inline: true });
+  fields.push(
+    { name: 'Dni', value: `${st.days} (zrolowane ${st.rolled}, bez rolla **${st.missed}**)`, inline: true },
+    { name: 'Średnie miejsce dnia', value: `**${f1(st.avgDayRank)}** · liga ${f1(st.leagueAvgDayRank)}${vs(st.avgDayRank, st.leagueAvgDayRank, true)}`, inline: false },
+    { name: 'Średnia dniówka', value: `**${f1(st.avgDaily)}** · liga ${f1(st.leagueAvgDaily)}${vs(st.avgDaily, st.leagueAvgDaily)}`, inline: false },
+    { name: 'Wygrane dni / podia', value: `🥇 ${st.wins} · 🏅 ${st.podiums}`, inline: true },
+    { name: 'Seria na plusie', value: `najdłuższa ${st.longestPlus} · obecna ${st.currentPlus}`, inline: true },
+    { name: 'Najlepszy dzień', value: dayTxt(st.best), inline: true },
+    { name: 'Najgorszy dzień', value: dayTxt(st.worst), inline: true },
+    { name: 'Najwyższy roll', value: st.bestRoll ? `${fmtEP(st.bestRoll.ep)} EP (${st.bestRoll.tierName}, dzień ${st.bestRoll.day + 1})` : '—', inline: true },
+    { name: 'Mediana EP', value: st.medianEP == null ? '—' : fmtEP(st.medianEP), inline: true },
+    { name: 'Punkty z jakości / z miejsc', value: `${fmtPts(st.qualityPts)} / ${fmtPts(st.positionPts)}`, inline: true },
+  );
+  return {
+    title: `Sezon ${X.season}${v.archived ? ' (archiwum)' : ''} · ${playerName(X, st.key)}`.slice(0, 256),
+    color: COLOR.info,
+    fields,
+    footer: { text: 'Liczone z dni, które się już rozstrzygnęły i liczą się do sezonu. Godzin rolli i liczby prób w danych nie ma.' },
+  };
+}
+
+export async function playerCardReply(v: SeasonView, key: string, quickchartKey?: string): Promise<ChartReply> {
+  const st = playerStats(v.X, v.model, key);
+  const card = playerCardEmbed(v, st);
+  const text: MessageBody = { embeds: [card] };
+  if (!st.days) return { msg: text, text };
+  const r = await renderChart(rarityChart({ season: v.X.season, name: playerName(v.X, key), rarity: st.rarity, missed: st.missed }), quickchartKey);
+  if (!r.png) { console.warn('quickchart', r.reason); const noted = { content: NO_CHART, embeds: [card] }; return { msg: noted, text: noted }; }
+  return {
+    msg: { embeds: [{ ...card, image: { url: `attachment://${CHART_FILE}` } }], files: [{ name: CHART_FILE, type: 'image/png', data: r.png }] },
+    text: { content: NO_CHART, embeds: [card] },
+  };
+}
