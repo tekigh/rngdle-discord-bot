@@ -3,7 +3,8 @@ import { allSeasons, allTimeStats, seasonLine } from '../src/alltime';
 import { seasonPlacesChart } from '../src/chart';
 import { pickSeason, type SeasonView } from '../src/format';
 import { quickChartBody } from '../src/quickchart';
-import type { ArchiveEntry, LeagueConfig, LeagueData } from '../src/scoring';
+import { placesWithTies, type ArchiveEntry, type LeagueConfig, type LeagueData } from '../src/scoring';
+import { runCommand } from '../src/commands';
 import { playerStats } from '../src/stats';
 import { allTimeCardEmbed, allTimeReply, allTimeShort, playerCardEmbed, resolvePlayer, seasonLineText } from '../src/wykres';
 
@@ -151,5 +152,32 @@ describe('/gracz all-time: wybór gracza', () => {
   it('tekst pozycji sezonu bez własnych punktów (tylko drużyna)', () => {
     expect(seasonLineText({ season: 4, live: false, source: 'standings', teams: true, place: null, of: 0, points: null, team: 'Ekipa', teamPlace: 2, teamPoints: 84, teamsCount: 2, won: false, podium: true }))
       .toBe('S4 · drużyna Ekipa 2./2 (84 pkt) · 🏅 · _tylko wynik_');
+  });
+});
+
+describe('sezon zapisany tylko jako wynik (standings)', () => {
+  const snap = { config: CFG, league: LEAGUE } as unknown as Parameters<typeof runCommand>[2];
+  it('ex aequo: równe punkty = to samo miejsce (Alfa i Charlie po 60 → obaj 1., Bravo 3.)', () => {
+    expect(placesWithTies([60, 60, 40, 10])).toEqual([1, 1, 3, 4]);
+    const v = pickSeason(CFG, LEAGUE, 1) as SeasonView;
+    expect(seasonLine(v, 'charlie')).toMatchObject({ place: 1, teamPlace: 2, won: false });
+    expect(seasonLine(v, 'bravo')).toMatchObject({ place: 3, teamPlace: 1, won: true });
+  });
+  it('/tabela sezon:1 pokazuje tabelę końcową (drużyny + solo), bez zer z pustych dni', () => {
+    const e = runCommand('tabela', { sezon: 1 }, snap).embeds!;
+    const text = e.map((x) => x.description).join('\n');
+    expect(e[0].title).toBe('Sezon 1 (archiwum) · 🏆 Drużyna Testowa A (100 pkt)');
+    expect(text).toContain('DRUŻYNY · wynik końcowy');
+    expect(text).toMatch(/1\..*Drużyna Testowa A \(2\).*\+100/);
+    expect(text).toMatch(/1\..*Charlie.*\+60/);
+    expect(text).toMatch(/3\..*Bravo.*\+40/);
+    expect(e.at(-1)!.footer!.text).toBe('Archiwum · tylko wynik końcowy (bez dni)');
+  });
+  it('/dzien sezon:1 → komunikat, że są tylko wyniki; /sezon: „tylko wynik” zamiast „0 dni”', () => {
+    expect(runCommand('dzien', { sezon: 1 }, snap).embeds![0].description).toContain('tylko wynik końcowy, bez dni');
+    const info = runCommand('sezon', { numer: 1 }, snap).embeds![0].description!;
+    expect(info).toContain('zapisany tylko wynik końcowy');
+    expect(info).toContain('Sezon 1: 🏆 Drużyna Testowa A (100 pkt) (tylko wynik)');
+    expect(info).toContain('Sezon 2: 🏆 Bravo (16 pkt) (3 dni)');
   });
 });

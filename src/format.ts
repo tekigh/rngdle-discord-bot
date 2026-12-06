@@ -6,7 +6,7 @@ import {
   type Ctx, type LeagueConfig, type LeagueData, type SeasonModel,
 } from './scoring';
 import { width } from './text';
-import { COLOR, dayEmbeds, fmtEP, fmtPts, leagueEmbeds } from './view';
+import { COLOR, dayEmbeds, finalStandingsEmbeds, fmtEP, fmtPts, leagueEmbeds } from './view';
 
 export { COLOR, fmtEP, fmtPts };
 export { pendingPlayers } from './view';
@@ -72,6 +72,7 @@ function headline(v: SeasonView): string {
 
 /* ── /tabela: like the userscript panel (DRUŻYNY, SOLO, latest DZIEŃ) ── */
 export function seasonTableEmbeds(v: SeasonView, dateLabel?: string): Embed[] {
+  if (v.X.standings) return finalStandingsEmbeds(v.X, { teamColors: v.teamColors });
   const n = v.X.days.length;
   return leagueEmbeds(v.X, v.model, v.archived, n - 1, dateLabel ?? (n ? v.X.days[n - 1].date : undefined), { teamColors: v.teamColors });
 }
@@ -87,13 +88,13 @@ export function seasonInfoEmbed(config: LeagueConfig, league: LeagueData, v: Sea
   const lines = [
     headline(v),
     `Tryb: **${teamMode(X) ? `drużyny (${X.teams.length})` : 'solo'}** · do wygranej: **${teamMode(X) ? X.teamWinPoints : X.rules.winPoints} pkt**`,
-    `Graczy: ${X.roster.length} · dni: ${X.days.length}${model.ended ? ` (rozstrzygnięty w dniu ${model.ended.day + 1})` : ''}`,
+    X.standings ? `Graczy: ${X.roster.length} · zapisany tylko wynik końcowy (bez dni)` : `Graczy: ${X.roster.length} · dni: ${X.days.length}${model.ended ? ` (rozstrzygnięty w dniu ${model.ended.day + 1})` : ''}`,
   ];
   if (teamMode(X)) for (const t of X.teams) lines.push(`• **${t.name}**: ${t.members.map((k) => playerName(X, k)).join(', ') || '—'}`);
   // archived results are texts written by the userscript: show them with display names too
   const all = (league.archive || []).map((a) => {
     const shown = applyDisplay({ ...ctxArchive({ ...a, days: [] }, config), result: a.result }, config.botDisplay).X.result;
-    return `Sezon ${a.season}: ${shown || 'zakończony'} (${(a.days || []).length} dni)`;
+    return `Sezon ${a.season}: ${shown || 'zakończony'} (${a.standings ? 'tylko wynik' : `${(a.days || []).length} dni`})`;
   });
   const cur = pickSeason(config, league) as SeasonView;
   const cl = cur.model.ended ? winnerCore(cur.X, cur.model.ended, cur.model) : (() => { const l = leader(cur.X, cur.model); return l ? `w toku · lider ${l.name} ${l.points}/${l.target}` : 'w toku'; })();

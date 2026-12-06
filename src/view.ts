@@ -5,7 +5,7 @@
  * Discord limits are enforced in fitEmbeds(): 4096 chars per embed description, 6000 per message, 10 embeds.
  */
 import type { Embed } from './discord';
-import { lastPlacePts, leader, playerName, standings, teamStandings, winnerCore, type Ctx, type Row, type SeasonModel } from './scoring';
+import { lastPlacePts, leader, placesWithTies, playerName, standings, teamStandings, winnerCore, type Ctx, type Row, type SeasonModel } from './scoring';
 import { ANSI, color, cutW, hexToAnsi, padEndW, padStartW, stripAnsi, tableSafe, width, type AnsiColor } from './text';
 
 export const MAX_W = 56;
@@ -188,6 +188,37 @@ export function leagueEmbeds(X: Ctx, model: SeasonModel, archived: boolean, di: 
   const note = di >= 0 && !archived && di === X.days.length - 1 ? penaltyNote(X, model, di) : '';
   if (note) embeds[embeds.length - 1].description += '\n' + note;
   embeds[embeds.length - 1].footer = { text: archived ? `Archiwum · ${X.days.length} dni` : footer(X, model, di, date) };
+  return fitEmbeds(embeds);
+}
+
+/** Results-only season (archive `standings`): the final table, DRUŻYNY (team mode) + SOLO, places with ties. */
+export function finalStandingsEmbeds(X: Ctx, o: ViewOpts = {}): Embed[] {
+  const st = X.standings!;
+  const parts: string[] = [];
+  if (st.teams.length) {
+    const places = placesWithTies(st.teams.map((t) => t.points));
+    const lines: string[] = [];
+    const rows = st.teams.map((t, r) => {
+      const tc = teamColor(X, t.index, o.teamColors);
+      const team = X.teams[t.index];
+      return [{ t: `${places[r]}.`, c: ANSI.gray }, { t: '●', c: tc }, { t: `${tableSafe(team.name)} (${team.members.length})`, c: tc, b: places[r] === 1 },
+        places[r] === 1 ? { t: fmtPts(t.points), c: ANSI.yellow, b: true } : { t: fmtPts(t.points), c: ptsColor(t.points) }] as Cell[];
+    });
+    const rendered = table(rows, [{ right: true }, {}, { flex: true }, { right: true }]);
+    st.teams.forEach((t, i) => {
+      lines.push(rendered[i]);
+      lines.push(color(cutW('     ' + (X.teams[t.index].members.map((k) => nm(X, k)).join(', ') || '—'), MAX_W), ANSI.gray));
+    });
+    parts.push(block('DRUŻYNY · wynik końcowy', lines));
+  }
+  if (st.players.length) {
+    const places = placesWithTies(st.players.map((p) => p.points));
+    const rows = st.players.map((p, i) => [{ t: `${places[i]}.`, c: ANSI.gray }, { t: nm(X, p.key), b: places[i] === 1 }, { t: fmtPts(p.points), c: ptsColor(p.points) }] as Cell[]);
+    parts.push(block(st.teams.length ? 'SOLO' : 'SOLO · wynik końcowy', table(rows, [{ right: true }, { flex: true, max: 24 }, { right: true }])));
+  }
+  const embeds: Embed[] = parts.map((d, i) => ({ color: COLOR.gold, description: d, ...(i === 0 ? { title: cutW(`Sezon ${X.season} (archiwum) · ${X.result || 'zakończony'}`, 250) } : {}) }));
+  if (!embeds.length) embeds.push({ color: COLOR.gold, title: cutW(`Sezon ${X.season} (archiwum) · ${X.result || 'zakończony'}`, 250) });
+  embeds[embeds.length - 1].footer = { text: 'Archiwum · tylko wynik końcowy (bez dni)' };
   return fitEmbeds(embeds);
 }
 

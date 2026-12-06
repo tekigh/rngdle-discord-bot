@@ -18,6 +18,7 @@ export function runCommand(name: string, opts: Options, snap: Snapshot, dayLabel
       { const n = v.X.days.length; const d = n ? v.X.days[n - 1].date : ''; return { embeds: seasonTableEmbeds(v, n ? (dayLabel && dayLabel(v.X.season, n - 1, d)) || d || undefined : undefined) }; }
     case 'dzien': {
       const n = v.X.days.length;
+      if (v.X.standings) return { embeds: [errorEmbed(`Z sezonu ${v.X.season} jest zapisany tylko wynik końcowy, bez dni. Zobacz \`/tabela sezon:${v.X.season}\`.`)] };
       if (!n) return { embeds: [errorEmbed(`Sezon ${v.X.season} nie ma jeszcze żadnego dnia.`)] };
       const want = num('numer');
       if (want != null && (want < 1 || want > n)) return { embeds: [errorEmbed(`Sezon ${v.X.season} ma ${n} dni (1–${n}).`)] };

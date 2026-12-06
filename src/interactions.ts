@@ -121,6 +121,10 @@ async function chartCommand(env: Env, it: Interaction, opts: Options): Promise<C
   // all-time ignores `sezon`: it is about every season
   const v = pickSeason(snap.config, snap.league, !allTime && typeof opts.sezon === 'number' ? opts.sezon : null);
   if (typeof v === 'string') return { embeds: [errorEmbed(v)] };
+  if (!allTime && v.X.standings) {
+    const s = v.X.season;
+    return { embeds: [errorEmbed(`Z sezonu ${s} jest zapisany tylko wynik końcowy, bez dni: nie ma z czego zrobić wykresu. Zobacz \`/tabela sezon:${s}\`${opts.cmd === 'gracz' ? ' albo `/gracz zakres:all-time`' : ''}.`)] };
+  }
   if (opts.sub === 'gracz' || opts.cmd === 'gracz') {
     const typed = typeof opts.nick === 'string' ? opts.nick : undefined;
     const players = typed ? new Map<string, string>() : await playerMap(env); // reads only

@@ -7,7 +7,7 @@
  * Results-only seasons (archive `standings`, no days) count for the season numbers, not for the day numbers.
  */
 import { pickSeason, seasonNumbers, type SeasonView } from './format';
-import { playerName, teamStandings, type LeagueConfig, type LeagueData } from './scoring';
+import { placesWithTies, playerName, teamStandings, type LeagueConfig, type LeagueData } from './scoring';
 import { playerSeries, playerStats, tableRanksByDay } from './stats';
 
 export interface SeasonLine {
@@ -80,8 +80,8 @@ export function seasonLine(v: SeasonView, key: string): SeasonLine | null {
     const pi = st.players.findIndex((p) => p.key === key);
     if (pi < 0 && teamIdx < 0) return null;
     const ti = teamIdx >= 0 ? st.teams.findIndex((t) => t.index === teamIdx) : -1;
-    const place = pi >= 0 ? pi + 1 : null;
-    const teamPlace = ti >= 0 ? ti + 1 : null;
+    const place = pi >= 0 ? placesWithTies(st.players.map((p) => p.points))[pi] : null;
+    const teamPlace = ti >= 0 ? placesWithTies(st.teams.map((t) => t.points))[ti] : null;
     const decisive = teamMode ? teamPlace : place;
     return {
       season: X.season, live: false, source: 'standings', teams: teamMode, place, of: st.players.length,

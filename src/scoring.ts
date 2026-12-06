@@ -68,6 +68,11 @@ export interface ArchiveEntry {
 /** Final table of a results-only season, by player key / team index (table order). */
 export interface FinalStandings { players: Array<{ key: string; points: number }>; teams: Array<{ index: number; points: number }> }
 
+/** Places of a final table with ties (equal points = the same place, like the league's tables: 1, 2, 3, 3, 5). */
+export function placesWithTies(points: number[]): number[] {
+  return points.map((p) => 1 + points.filter((q) => q > p).length);
+}
+
 /** data/league.json of the league repository. */
 export interface LeagueData {
   season?: number | string;
