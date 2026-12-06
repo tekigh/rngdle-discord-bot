@@ -43,7 +43,8 @@ export interface LeagueConfig {
   botDisplay?: unknown;
 }
 
-export interface RawDay { date?: string; rolls?: Record<string, number | string>; skipped?: string[] }
+/** `approx: true` = the EP of this day are placeholders (only tiers and order are real): scored normally, left out of EP records. */
+export interface RawDay { date?: string; rolls?: Record<string, number | string>; skipped?: string[]; approx?: boolean }
 
 export interface ArchiveEntry {
   season: number;
@@ -54,6 +55,8 @@ export interface ArchiveEntry {
   teamWinPoints?: number;
   rules?: Rules;
   roster?: string[];
+  /** Optional, bot-only: a note shown with the season's rules (e.g. a rule changed mid-season). */
+  note?: string;
 }
 
 /** data/league.json of the league repository. */
@@ -65,7 +68,7 @@ export interface LeagueData {
   archive?: ArchiveEntry[];
 }
 
-export interface Day { date: string; rolls: Record<string, number>; skipped: string[] }
+export interface Day { date: string; rolls: Record<string, number>; skipped: string[]; approx?: true }
 export interface Team { name: string; members: string[] }
 export interface RosterEntry { name: string; key: string; order: number }
 
@@ -82,6 +85,7 @@ export interface Ctx {
   teamWinPoints: number;
   current: boolean;
   result?: string;
+  note?: string;
 }
 
 export interface Row {
@@ -154,6 +158,7 @@ export function normDay(d: RawDay | null | undefined): Day {
     date: String((d && d.date) || ''),
     rolls: Object.fromEntries(Object.entries((d && d.rolls) || {}).map(([k, ep]) => [normName(k), Number(ep)])),
     skipped: ((d && d.skipped) || []).map(normName),
+    ...(d && d.approx === true ? { approx: true as const } : {}),
   };
 }
 
@@ -205,6 +210,7 @@ export function ctxArchive(a: ArchiveEntry, cfg: LeagueConfig): Ctx {
     teamWinPoints: a.teamWinPoints || rules.winPoints,
     current: false,
     result: a.result,
+    ...(typeof a.note === 'string' && a.note ? { note: a.note } : {}),
   };
 }
 

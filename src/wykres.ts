@@ -86,13 +86,14 @@ export function playerTextEmbeds(v: SeasonView, key: string, days: PlayerDay[]):
   const rows = days.map((d): Cell[] => {
     if (d.pending) return [{ t: String(d.day + 1), c: ANSI.gray }, { t: 'czeka', c: ANSI.gray }, { t: '' }, { t: '' }, { t: '·', c: ANSI.gray }, { t: String(d.total), c: ANSI.gray }];
     if (d.missed) return [{ t: String(d.day + 1), c: ANSI.gray }, { t: 'brak rolla', c: ANSI.gray }, { t: '' }, { t: `#${d.dayRank}`, c: ANSI.gray }, { t: fmtPts(d.daily), c: ptsColor(d.daily) }, { t: String(d.total) }];
-    return [{ t: String(d.day + 1), c: ANSI.gray }, { t: tierPaint(d.tierId || '', d.win ? 'WIN' : d.tierName || '?') }, { t: fmtEP(d.ep || 0) },
+    return [{ t: String(d.day + 1), c: ANSI.gray }, { t: tierPaint(d.tierId || '', d.win ? 'WIN' : d.tierName || '?') }, { t: (d.approx ? '≈' : '') + fmtEP(d.ep || 0) },
       { t: `#${d.dayRank}` }, { t: fmtPts(d.daily), c: ptsColor(d.daily) }, { t: String(d.total) }];
   });
   const lines = table([head, ...rows], [{ right: true }, {}, { right: true }, { right: true }, { right: true }, { right: true }]);
   return fitEmbeds([{
     title: `Sezon ${v.X.season} · ${playerName(v.X, key)}`, color: COLOR.info,
-    description: playerSummary(v, days) + '\n```ansi\n' + lines.join('\n') + '\n```',
+    description: playerSummary(v, days) + '\n```ansi\n' + lines.join('\n') + '\n```' +
+      (days.some((d) => d.approx && !d.missed && !d.pending) ? '\n≈ = EP przybliżone (prawdziwe są tylko rzadkość i miejsce)' : ''),
   }]);
 }
 
@@ -199,7 +200,8 @@ export function playerCardEmbed(v: SeasonView, st: PlayerStats): Embed {
     title: `Sezon ${X.season}${v.archived ? ' (archiwum)' : ''} · ${playerName(X, st.key)}`.slice(0, 256),
     color: COLOR.info,
     fields,
-    footer: { text: 'Liczone z dni, które się już rozstrzygnęły i liczą się do sezonu. Godzin rolli i liczby prób w danych nie ma.' },
+    footer: { text: 'Liczone z dni, które się już rozstrzygnęły i liczą się do sezonu. Godzin rolli i liczby prób w danych nie ma.' +
+      (st.approxDays.length ? ` EP z dni ${st.approxDays.join(', ')} są przybliżone: pominięte w najwyższym rollu i medianie.` : '') },
   };
 }
 

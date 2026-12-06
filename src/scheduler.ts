@@ -100,7 +100,11 @@ export async function runScheduled(env: Env, nowMs: number): Promise<RunReport> 
   if (bootstrap || st.seasonAnnounced == null) {
     st.seasonAnnounced = Math.max(0, ...archived, model.ended ? X.season : 0);
   } else {
+    // Only a season the bot saw running (the one current at the last run, or later) gets an end announcement:
+    // older seasons added to the archive by hand (history import) are just marked as known.
+    const floor = st.season ?? X.season - 1;
     for (const season of archived.filter((x) => x > (st.seasonAnnounced ?? 0)).sort((a, b) => a - b)) {
+      if (season < floor) { st.seasonAnnounced = Math.max(st.seasonAnnounced ?? 0, season); continue; }
       const av = pickSeason(config, league, season);
       if (typeof av !== 'string') out.push({ id: `end:${season}`, msg: seasonEndMessage(av) });
       st.seasonAnnounced = season;

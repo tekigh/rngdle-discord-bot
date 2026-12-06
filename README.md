@@ -80,6 +80,15 @@ tabela: 3. → 1. ▲2
 - Opcjonalny sekret `QUICKCHART_KEY` (płatny plan QuickChart) zdejmuje limit zapytań; bez niego działa darmowy plan.
 - Podgląd na fikcyjnych danych: `npm.cmd run preview-charts` (pliki w `.preview/`). Nowe komendy trzeba zarejestrować: `npm.cmd run register`.
 
+### Import historii (stare sezony do archiwum)
+- `npm.cmd run pobierz-historie -- --kanal liga --od RRRR-MM-DD --do RRRR-MM-DD --cel <folder poza repo>`: pobiera screeny i teksty z kanału (tylko odczyt).
+- `npm.cmd run dopisz-archiwum -- --league <świeży league.json> --sezon <wpis sezonu.json> [--sezon …] --wynik <nowy plik>`: dopisuje zakończone sezony do `archive` (lokalnie, nic nie wysyła). Sprawdza numer sezonu (wolny, mniejszy niż bieżący), roster i zasady, ustawia sezony po kolei, resztę pliku zostawia bez zmian. Plik rób ze świeżej kopii tuż przed wgraniem, bo skrypt ligi też zapisuje ten plik.
+- Wpis w archiwum może mieć dwa opcjonalne pola, które czyta tylko bot:
+  - `days[].approx: true`: EP tego dnia są przybliżone (prawdziwe tylko rzadkość i kolejność). Punkty, miejsca i rzadkości liczą się normalnie, a najwyższy roll i mediana EP pomijają ten dzień (karta `/gracz` mówi o tym w stopce, tabela tekstowa pokazuje „≈”).
+  - `note`: tekst pokazywany w `/zasady` dla tego sezonu (np. zmiana zasad w trakcie).
+  - Edytor danych ⚙ w skrypcie ligi usuwa te pola przy zapisie, a zwykła synchronizacja je zostawia.
+- Sezon dopisany ręcznie, starszy niż ten, który bot widział jako bieżący, **nie** jest ogłaszany na kanale.
+
 ### Opcjonalne pola w `config.json`
 - `teams[].color`: kolor drużyny w tabelach, np. `"#4dabf7"`. Jest mapowany na najbliższy z 8 kolorów ANSI Discorda. Bez tego pola bot używa palety skryptu w kolejności drużyn.
 - `botDisplay`: nazwy pokazywane **tylko w wiadomościach bota** (dane, punkty i pingi się nie zmieniają):
@@ -223,6 +232,12 @@ League results are collected by a Tampermonkey userscript (not part of this repo
 Scoring is a faithful port of the userscript's logic (roll quality by EP tier, placement points relative to the whole roster, no-roll penalty, solo and team mode, Legendary insta win). **No rule is hard-coded**: the current season reads them from `config.json`, finished seasons from their own archive entry.
 
 Example messages are shown in the Polish section above (the bot speaks Polish). Tables are sent in ```` ```ansi ```` blocks (colored on Discord, max ~56 characters per line).
+
+### History import (old seasons into the archive)
+- `npm run pobierz-historie -- --kanal liga --od YYYY-MM-DD --do YYYY-MM-DD --cel <folder outside the repo>`: downloads screenshots and texts from the channel (read-only).
+- `npm run dopisz-archiwum -- --league <fresh league.json> --sezon <season entry.json> [--sezon …] --wynik <new file>`: adds finished seasons to `archive` (local only), with checks, in season order, everything else untouched. Build it from a fresh copy right before uploading: the userscript writes the same file.
+- Optional bot-only fields of an archive entry: `days[].approx: true` (placeholder EP: scored normally, left out of the highest roll and the EP median) and `note` (shown in `/zasady`). The userscript's ⚙ data editor drops them when saving; normal sync keeps them.
+- A season added by hand that is older than the one the bot saw running is **not** announced.
 
 ### Optional `config.json` fields
 - `teams[].color`: team color, e.g. `"#4dabf7"`, mapped to the closest of Discord's 8 ANSI colors (default: the userscript palette in team order).

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runScheduled } from '../src/scheduler';
 import { stripAnsi } from '../src/text';
 import type { Env } from '../src/env';
-import type { LeagueConfig, LeagueData } from '../src/scoring';
+import type { ArchiveEntry, LeagueConfig, LeagueData } from '../src/scoring';
 
 /* ── fakes: GitHub data repo, KV, Discord channel ── */
 const CONFIG: LeagueConfig = {
@@ -170,6 +170,26 @@ describe('harmonogram', () => {
     const r = await runScheduled(env(), at('2026-12-05T09:01:00Z'));
     expect(r.sent).toEqual(['roll:4:0:bravo', 'end:3']);
     expect(sent[1].content).toBe('🏁 **Koniec sezonu 3!** 👑 Alfa — Legendary (insta win)');
+  });
+
+  it('ręczny import starego sezonu do archiwum: bez ogłoszenia końca, bez pingów; późniejszy koniec bieżącego nadal ogłaszany', async () => {
+    const old = (season: number): ArchiveEntry => ({ season, result: '🏆 Bravo (50 pkt)', roster: CONFIG.roster, note: 'fikcyjna notka',
+      days: [{ date: '2026-11-01', rolls: { alfa: 1000, bravo: 2000, charlie: 3000 }, approx: true }, { date: '2026-11-02', rolls: { bravo: 60000000 } }] });
+    // the bot already runs: current season 7, nothing archived yet (seasonAnnounced = 0)
+    push('2026-12-04T09:00:00Z', (l) => { l.season = 7; l.days = [{ date: '2026-12-04', rolls: { alfa: 12000 } }]; });
+    await runScheduled(env(), at('2026-12-04T10:00:00Z'));
+    // the history is imported by hand: seasons 6 and 5, out of order, while the day goes on
+    push('2026-12-04T11:00:00Z', (l) => { l.archive = [old(6), old(5)]; });
+    const r = await runScheduled(env(), at('2026-12-04T11:01:00Z'));
+    expect(r.sent).toEqual([]);
+    expect(sent).toEqual([]);
+    // season 7 ends later: announced as usual, the imported ones never
+    push('2026-12-05T09:00:00Z', (l) => {
+      l.archive!.push({ season: 7, result: '🏆 Alfa (50 pkt)', days: [{ date: '2026-12-04', rolls: { alfa: 60000000 } }], roster: CONFIG.roster });
+      l.season = 8; l.days = [{ date: '2026-12-05', rolls: { bravo: 7000 } }];
+    });
+    const r2 = await runScheduled(env(), at('2026-12-05T09:01:00Z'));
+    expect(r2.sent).toEqual(['roll:8:0:bravo', 'end:7']);
   });
 
   it('20:00 zimą (19:00 UTC): ping tylko brakujących z mapy nick → ID, raz dziennie', async () => {

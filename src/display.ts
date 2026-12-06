@@ -65,5 +65,7 @@ export function applyDisplay(X: Ctx, raw: unknown): { X: Ctx; stats: DisplayStat
   });
   let result = X.result;
   if (result) for (const [from, to] of swaps.sort((a, b) => b[0].length - a[0].length)) result = result.replace(new RegExp(escRe(from), 'gi'), to);
-  return { X: { ...X, roster, byKey: new Map(roster.map((r) => [r.key, r])), teams, result }, stats };
+  let note = X.note;
+  if (note) for (const [from, to] of swaps.sort((a, b) => b[0].length - a[0].length)) note = note.replace(new RegExp(escRe(from), 'gi'), to);
+  return { X: { ...X, roster, byKey: new Map(roster.map((r) => [r.key, r])), teams, result, ...(note ? { note } : {}) }, stats };
 }

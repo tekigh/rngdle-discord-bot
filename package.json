@@ -13,7 +13,9 @@
     "golden": "node scripts/gen-golden.mjs",
     "register": "node scripts/register-commands.mjs",
     "check-config": "node scripts/check-config.mjs",
-    "preview-charts": "esbuild scripts/preview-charts.ts --bundle --platform=node --format=esm --outfile=.preview/preview.mjs --log-level=warning && node .preview/preview.mjs .preview"
+    "preview-charts": "esbuild scripts/preview-charts.ts --bundle --platform=node --format=esm --outfile=.preview/preview.mjs --log-level=warning && node .preview/preview.mjs .preview",
+    "pobierz-historie": "node scripts/pobierz-historie.mjs",
+    "dopisz-archiwum": "node scripts/dopisz-archiwum.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261202.1",

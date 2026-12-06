@@ -129,6 +129,7 @@ export function rulesEmbed(v: SeasonView): Embed {
     { name: 'Brak rolla', value: `Jakość ${fmtPts(nr.quality)} i ${typeof nr.position === 'number' ? `miejsce ${fmtPts(nr.position)}` : `ostatnie miejsce (${fmtPts(lp)})`} = **${fmtPts(nr.quality + lp)} pkt**. Za dni, które już minęły, kara nalicza się automatycznie.` },
     { name: 'Wygrana sezonu', value: win + (hasWin ? `\n${winTiers} = natychmiastowa wygrana (po kompletnym dniu; przy kilku: najwyższe EP).` : '') + '\nSezon może się skończyć tylko w dniu, w którym wszyscy zrolowali albo dzień już minął.' },
   ];
+  if (X.note) fields.push({ name: 'Uwaga', value: X.note });
   if (teamMode(X)) fields.push({ name: 'Drużyny', value: X.teams.map((t) => `**${t.name}**: ${t.members.map((k) => playerName(X, k)).join(', ') || '—'}`).join('\n') });
   return {
     title: `Zasady · sezon ${X.season}${v.archived ? ' (archiwum)' : ''}`,

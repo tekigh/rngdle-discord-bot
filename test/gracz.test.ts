@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { globalChart } from '../src/chart';
-import { pickSeason, type SeasonView } from '../src/format';
+import { pickSeason, rulesEmbed, type SeasonView } from '../src/format';
 import { quickChartBody } from '../src/quickchart';
 import type { LeagueConfig, LeagueData } from '../src/scoring';
-import { playerStats, teamTotalsByDay } from '../src/stats';
-import { globalChartSpec, playerCardEmbed, playerCardReply } from '../src/wykres';
+import { playerSeries, playerStats, teamTotalsByDay } from '../src/stats';
+import { globalChartSpec, playerCardEmbed, playerCardReply, playerTextEmbeds } from '../src/wykres';
 import { fictionalLeague } from './fictional';
 
 /* A tiny fictional league, every number below is computed by hand. */
@@ -76,6 +76,41 @@ describe('/gracz: statystyki (ręcznie policzone)', () => {
     expect(bad.msg.content).toContain('wykres chwilowo niedostępny');
     expect(bad.msg.embeds![0].fields!.length).toBeGreaterThan(5);
     warn.mockRestore();
+  });
+});
+
+describe('dni z przybliżonymi EP (approx) i notka archiwum', () => {
+  // day 1 has placeholder EP: points, places and rarities count, EP records skip it
+  const APPROX: LeagueData = { ...LEAGUE, days: [{ ...LEAGUE.days![0], approx: true }, ...LEAGUE.days!.slice(1)] };
+  const av = () => pickSeason(CFG, APPROX) as SeasonView;
+  it('punkty, miejsca i rzadkości bez zmian; najwyższy roll i mediana tylko z prawdziwych EP', () => {
+    const exact = playerStats(v().X, v().model, 'alfa');
+    const s = playerStats(av().X, av().model, 'alfa');
+    expect({ ...s, bestRoll: null, medianEP: null, approxDays: [] }).toEqual({ ...exact, bestRoll: null, medianEP: null, approxDays: [] });
+    expect(s.rarity).toEqual(exact.rarity);
+    expect(s.bestRoll).toEqual({ ep: 4000, tierName: 'Common', day: 2 }); // the 12 000 of day 1 is a placeholder
+    expect(s.medianEP).toBe(4000);
+    expect(s.approxDays).toEqual([1]);
+    expect(playerStats(av().X, av().model, 'bravo').approxDays).toEqual([1]);
+  });
+  it('karta: stopka o przybliżonych dniach; tabela tekstowa: ≈ przy EP', () => {
+    const e = playerCardEmbed(av(), playerStats(av().X, av().model, 'alfa'));
+    expect(e.footer!.text).toContain('EP z dni 1 są przybliżone');
+    expect(playerCardEmbed(v(), playerStats(v().X, v().model, 'alfa')).footer!.text).not.toContain('przybliżone');
+    const txt = JSON.stringify(playerTextEmbeds(av(), 'alfa', playerSeries(av().X, av().model, 'alfa')));
+    expect(txt).toContain('≈12 000');
+    expect(txt).toContain('≈ = EP przybliżone');
+  });
+  it('archiwum: approx i notka przechodzą do sezonu, notka w /zasady (z nazwami wyświetlanymi)', () => {
+    const cfg: LeagueConfig = { ...CFG, botDisplay: { names: { Alfa: 'Zmyslony' } } };
+    const league: LeagueData = { season: 4, days: [], archive: [{ season: 3, result: '🏆 Bravo (16 pkt)', days: APPROX.days, roster: CFG.roster,
+      rules: { quality: CFG.quality!, placement: CFG.placement!, notRolled: CFG.notRolled!, winPoints: 100 }, note: 'Zmiana zasad w trakcie, Alfa protestował.' }] };
+    const a = pickSeason(cfg, league, 3) as SeasonView;
+    expect(a.X.days[0].approx).toBe(true);
+    expect(a.X.days[1].approx).toBeUndefined();
+    const f = rulesEmbed(a).fields!.find((x) => x.name === 'Uwaga')!;
+    expect(f.value).toBe('Zmiana zasad w trakcie, Zmyslony protestował.');
+    expect(rulesEmbed(v()).fields!.some((x) => x.name === 'Uwaga')).toBe(false);
   });
 });
 

@@ -28,6 +28,8 @@ export interface PlayerDay {
   tableRank: number;
   /** the day still counted for the season (not after its end) */
   counted: boolean;
+  /** placeholder EP (only tier and order are real): left out of EP records */
+  approx: boolean;
 }
 
 /** Season-table place of every player after each day (same order as standings(): insta, points, that day's rank, roster order). */
@@ -61,7 +63,7 @@ export function playerSeries(X: Ctx, model: SeasonModel, key: string): PlayerDay
   const end = model.ended ? model.ended.day : Infinity;
   return X.days.map((d, i) => {
     const r = (model.perDay[i] || []).find((x) => x.key === key);
-    const base = { day: i, date: d.date, total: totals[i][key] ?? 0, tableRank: ranks[i][key] ?? X.roster.length, counted: i <= end };
+    const base = { day: i, date: d.date, total: totals[i][key] ?? 0, tableRank: ranks[i][key] ?? X.roster.length, counted: i <= end, approx: d.approx === true };
     if (!r) return { ...base, ep: null, tierId: null, tierName: null, win: false, missed: false, pending: true, quality: 0, position: 0, daily: 0, dayRank: null };
     return {
       ...base, ep: r.ep, tierId: r.tier ? r.tier.id : null, tierName: r.tier ? r.tier.name : null, win: r.win,
@@ -101,6 +103,8 @@ export interface PlayerStats {
   currentPlus: number;
   bestRoll: { ep: number; tierName: string; day: number } | null;
   medianEP: number | null;
+  /** days with placeholder EP (1-based numbers), left out of bestRoll / medianEP */
+  approxDays: number[];
   qualityPts: number;
   positionPts: number;
   avgDaily: number | null;
@@ -135,7 +139,8 @@ export function playerStats(X: Ctx, model: SeasonModel, key: string): PlayerStat
   for (const d of series) { if (!best || d.daily > best.daily) best = d; if (!worst || d.daily < worst.daily) worst = d; }
   let run = 0, longest = 0;
   for (const d of series) { run = d.daily > 0 ? run + 1 : 0; longest = Math.max(longest, run); }
-  const top = rolled.reduce<PlayerDay | null>((a, d) => (!a || (d.ep ?? 0) > (a.ep ?? 0) ? d : a), null);
+  const exact = rolled.filter((d) => !d.approx); // EP records only from real EP
+  const top = exact.reduce<PlayerDay | null>((a, d) => (!a || (d.ep ?? 0) > (a.ep ?? 0) ? d : a), null);
   // league averages over the same (counted, decided) days
   const dayIdx = new Set(series.map((d) => d.day));
   const allRows = model.perDay.filter((_, i) => dayIdx.has(i)).flat();
@@ -157,7 +162,8 @@ export function playerStats(X: Ctx, model: SeasonModel, key: string): PlayerStat
     longestPlus: longest,
     currentPlus: run,
     bestRoll: top && top.ep != null ? { ep: top.ep, tierName: top.tierName || '?', day: top.day } : null,
-    medianEP: median(rolled.map((d) => d.ep!)),
+    medianEP: median(exact.map((d) => d.ep!)),
+    approxDays: rolled.filter((d) => d.approx).map((d) => d.day + 1),
     qualityPts: series.reduce((a, d) => a + d.quality, 0),
     positionPts: series.reduce((a, d) => a + d.position, 0),
     avgDaily: avg(series.map((d) => d.daily)),
