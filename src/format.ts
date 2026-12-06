@@ -2,7 +2,7 @@
 import type { Embed } from './discord';
 import { applyDisplay, type DisplayStats } from './display';
 import {
-  computeSeason, ctxArchive, ctxCurrent, leader, normName, placementFor, lastPlacePts, playerName, winnerCore,
+  computeSeason, ctxArchive, ctxCurrent, leader, normName, placementFor, lastPlacePts, playerName, resultText, winnerCore,
   type Ctx, type LeagueConfig, type LeagueData, type SeasonModel,
 } from './scoring';
 import { width } from './text';
@@ -65,14 +65,14 @@ const teamMode = (X: Ctx) => X.mode === 'teams' && X.teams.length > 0;
 function headline(v: SeasonView): string {
   const { X, model } = v;
   if (model.ended) return `**${v.archived ? 'Wynik' : `KONIEC SEZONU ${X.season}`}: ${winnerCore(X, model.ended, model)}**`;
-  if (v.archived) return `**Wynik:** ${X.result || 'zakończony'}`;
+  if (v.archived) return `**Wynik:** ${resultText(X, model)}`;
   const l = leader(X, model);
   return l ? `Lider: **${l.name}** ${l.points}/${l.target} pkt` : '';
 }
 
 /* ── /tabela: like the userscript panel (DRUŻYNY, SOLO, latest DZIEŃ) ── */
 export function seasonTableEmbeds(v: SeasonView, dateLabel?: string): Embed[] {
-  if (v.X.standings) return finalStandingsEmbeds(v.X, { teamColors: v.teamColors });
+  if (v.X.standings) return finalStandingsEmbeds(v.X, v.model, { teamColors: v.teamColors });
   const n = v.X.days.length;
   return leagueEmbeds(v.X, v.model, v.archived, n - 1, dateLabel ?? (n ? v.X.days[n - 1].date : undefined), { teamColors: v.teamColors });
 }
@@ -93,8 +93,9 @@ export function seasonInfoEmbed(config: LeagueConfig, league: LeagueData, v: Sea
   if (teamMode(X)) for (const t of X.teams) lines.push(`• **${t.name}**: ${t.members.map((k) => playerName(X, k)).join(', ') || '—'}`);
   // archived results are texts written by the userscript: show them with display names too
   const all = (league.archive || []).map((a) => {
-    const shown = applyDisplay({ ...ctxArchive({ ...a, days: [] }, config), result: a.result }, config.botDisplay).X.result;
-    return `Sezon ${a.season}: ${shown || 'zakończony'} (${a.standings ? 'tylko wynik' : `${(a.days || []).length} dni`})`;
+    const av = pickSeason(config, league, Number(a.season));
+    const shown = typeof av === 'string' ? 'zakończony' : resultText(av.X, av.model);
+    return `Sezon ${a.season}: ${shown} (${a.standings ? 'tylko wynik' : `${(a.days || []).length} dni`})`;
   });
   const cur = pickSeason(config, league) as SeasonView;
   const cl = cur.model.ended ? winnerCore(cur.X, cur.model.ended, cur.model) : (() => { const l = leader(cur.X, cur.model); return l ? `w toku · lider ${l.name} ${l.points}/${l.target}` : 'w toku'; })();

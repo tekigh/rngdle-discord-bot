@@ -10,7 +10,7 @@
 import type { ChartSpec } from './chart';
 import { TIER_HEX } from './chart';
 import type { SeasonView } from './format';
-import { leader, playerName, standings, teamStandings, winnerCore, type Row } from './scoring';
+import { leader, playerName, standings, teamStandings, resultText, winnerCore, type Row } from './scoring';
 import { pendingPlayers, TEAM_PALETTE } from './view';
 
 export const IMG_W = 640;
@@ -121,7 +121,7 @@ export function leagueImageSpec(p: LeagueImageInput): ChartSpec {
   y = 46;
 
   // banner (season over / archive)
-  const bannerTxt = model.ended ? `KONIEC SEZONU ${X.season} — ${winnerCore(X, model.ended, model)}` : v.archived ? `SEZON ${X.season} — ${X.result || 'zakończony'}` : '';
+  const bannerTxt = model.ended ? `KONIEC SEZONU ${X.season} — ${winnerCore(X, model.ended, model)}` : v.archived ? `SEZON ${X.season} — ${resultText(X, model)}` : '';
   if (bannerTxt && (kind === 'tabela' || (model.ended && model.ended.day === di))) {
     cv.box(PAD, y + 12, W - PAD, y + 48, 'rgba(255,215,106,0.13)', 8, 'rgba(255,215,106,0.5)');
     cv.text(W / 2, y + 30, bannerTxt, { size: 16, color: '#ffe9a8', align: 'center', maxW: W - 2 * PAD - 20 });

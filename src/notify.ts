@@ -2,7 +2,7 @@
 import type { MessageBody } from './discord';
 import type { SeasonView } from './format';
 import { warsawClock, warsawTime } from './gameday';
-import { lastPlacePts, playerName, standings, teamOf, winnerCore, type Row } from './scoring';
+import { lastPlacePts, playerName, standings, teamOf, resultText, winnerCore, type Row } from './scoring';
 import { ansiBlock, COLOR, fitEmbeds, fmtPts, leagueEmbeds, pendingPlayers, rollLines, teamColor } from './view';
 
 /** Season-table positions: { key: 1-based place }. */
@@ -90,7 +90,7 @@ export function noDataSummary(gameDay: string, minutesLeft: number, updatedAt: n
 /** A finished (archived) season whose end hasn't been announced yet. */
 export function seasonEndMessage(v: SeasonView): MessageBody {
   const { X, model } = v;
-  const result = model.ended ? winnerCore(X, model.ended, model) : X.result || 'zakończony';
+  const result = resultText(X, model);
   const content = `🏁 **Koniec sezonu ${X.season}!** ${result}`;
   return { content, embeds: fitEmbeds(leagueEmbeds(X, model, true, X.days.length - 1, undefined, { teamColors: v.teamColors }), content.length) };
 }

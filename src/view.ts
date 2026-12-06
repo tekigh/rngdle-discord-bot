@@ -5,7 +5,7 @@
  * Discord limits are enforced in fitEmbeds(): 4096 chars per embed description, 6000 per message, 10 embeds.
  */
 import type { Embed } from './discord';
-import { lastPlacePts, leader, placesWithTies, playerName, standings, teamStandings, winnerCore, type Ctx, type Row, type SeasonModel } from './scoring';
+import { lastPlacePts, leader, placesWithTies, playerName, resultText, standings, teamStandings, winnerCore, type Ctx, type Row, type SeasonModel } from './scoring';
 import { ANSI, color, cutW, hexToAnsi, padEndW, padStartW, stripAnsi, tableSafe, width, type AnsiColor } from './text';
 
 export const MAX_W = 56;
@@ -120,7 +120,7 @@ export function daySection(X: Ctx, model: SeasonModel, di: number, rarity = fals
 /* ── header / footer ── */
 export function header(X: Ctx, model: SeasonModel, archived: boolean): string {
   if (model.ended) return `Sezon ${X.season} · Koniec: ${winnerCore(X, model.ended, model)}`;
-  if (archived) return `Sezon ${X.season} (archiwum) · ${X.result || 'zakończony'}`;
+  if (archived) return `Sezon ${X.season} (archiwum) · ${resultText(X, model)}`;
   const l = leader(X, model);
   return l ? `Sezon ${X.season} · Lider: ${l.name} ${l.points}/${l.target}` : `Sezon ${X.season}`;
 }
@@ -192,7 +192,7 @@ export function leagueEmbeds(X: Ctx, model: SeasonModel, archived: boolean, di: 
 }
 
 /** Results-only season (archive `standings`): the final table, DRUŻYNY (team mode) + SOLO, places with ties. */
-export function finalStandingsEmbeds(X: Ctx, o: ViewOpts = {}): Embed[] {
+export function finalStandingsEmbeds(X: Ctx, model: SeasonModel, o: ViewOpts = {}): Embed[] {
   const st = X.standings!;
   const parts: string[] = [];
   if (st.teams.length) {
@@ -216,8 +216,9 @@ export function finalStandingsEmbeds(X: Ctx, o: ViewOpts = {}): Embed[] {
     const rows = st.players.map((p, i) => [{ t: `${places[i]}.`, c: ANSI.gray }, { t: nm(X, p.key), b: places[i] === 1 }, { t: fmtPts(p.points), c: ptsColor(p.points) }] as Cell[]);
     parts.push(block(st.teams.length ? 'SOLO' : 'SOLO · wynik końcowy', table(rows, [{ right: true }, { flex: true, max: 24 }, { right: true }])));
   }
-  const embeds: Embed[] = parts.map((d, i) => ({ color: COLOR.gold, description: d, ...(i === 0 ? { title: cutW(`Sezon ${X.season} (archiwum) · ${X.result || 'zakończony'}`, 250) } : {}) }));
-  if (!embeds.length) embeds.push({ color: COLOR.gold, title: cutW(`Sezon ${X.season} (archiwum) · ${X.result || 'zakończony'}`, 250) });
+  const title = cutW(`Sezon ${X.season} (archiwum) · ${resultText(X, model)}`, 250);
+  const embeds: Embed[] = parts.map((d, i) => ({ color: COLOR.gold, description: d, ...(i === 0 ? { title } : {}) }));
+  if (!embeds.length) embeds.push({ color: COLOR.gold, title });
   embeds[embeds.length - 1].footer = { text: 'Archiwum · tylko wynik końcowy (bez dni)' };
   return fitEmbeds(embeds);
 }

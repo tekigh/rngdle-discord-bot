@@ -5,6 +5,7 @@
  * - blockedWords: any name containing a fragment (case-insensitive, also with digits for letters: 1→i, 0→o, 3→e, …)
  *   is shown as "Drużyna N" / "Gracz N" (N = position in the roster / team list), unless it has an entry in names.
  * Scoring, keys and pings (PLAYER_MAP uses original nicks) are untouched: only `name` fields and result texts change.
+ * A stored result text that still contains a blocked fragment after the swaps is dropped (the bot rebuilds it from the data).
  */
 import { normName, type Ctx } from './scoring';
 
@@ -65,6 +66,9 @@ export function applyDisplay(X: Ctx, raw: unknown): { X: Ctx; stats: DisplayStat
   });
   let result = X.result;
   if (result) for (const [from, to] of swaps.sort((a, b) => b[0].length - a[0].length)) result = result.replace(new RegExp(escRe(from), 'gi'), to);
+  // a stored result that still contains a blocked fragment (e.g. a name written differently) is dropped:
+  // the bot then builds the winner text from the data (resultText) with the display names
+  if (result && R.blocked.some((b) => blockForm(result!).includes(b))) { stats.blocked++; result = undefined; }
   let note = X.note;
   if (note) for (const [from, to] of swaps.sort((a, b) => b[0].length - a[0].length)) note = note.replace(new RegExp(escRe(from), 'gi'), to);
   return { X: { ...X, roster, byKey: new Map(roster.map((r) => [r.key, r])), teams, result, ...(note ? { note } : {}) }, stats };

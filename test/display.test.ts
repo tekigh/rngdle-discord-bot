@@ -62,7 +62,34 @@ describe('botDisplay: zamiany nazw tylko w wiadomościach', () => {
 
   it('wynik archiwalny (tekst ze skryptu) też z zamienionymi nazwami', () => {
     const s = withDisplay({ names: { Stare: 'Weterani' } });
-    expect(all(runCommand('sezon', {}, s))).toContain('Sezon 3: 🏆 Weterani (12 pkt)');
+    // the winner text is built from the data (end found in the days), with the display name
+    expect(all(runCommand('sezon', {}, s))).toContain('Sezon 3: 🏆 Weterani (23 pkt)');
+  });
+
+  it('wynik archiwalny: tekst result nie przecieka, nawet gdy nazwa jest w nim zapisana inaczej', () => {
+    // a season ended by hand (no end in the days): the stored text is the only source, written with a different spelling
+    const s = withDisplay({ blockedWords: ['stare'] });
+    const a = s.league.archive![0];
+    a.result = '🏆 S-T-A-R-E ekipa (12 pkt)';
+    a.teamWinPoints = 999;
+    const sezon = all(runCommand('sezon', {}, s)), tabela = all(runCommand('tabela', { sezon: 3 }, s));
+    for (const t of [sezon, tabela]) {
+      expect(t).not.toMatch(/stare|S-T-A-R-E/i);
+      expect(t).toMatch(/Sezon 3[^"]*🏆 Drużyna \d \(\d+ pkt\)/); // rebuilt from the table, with the display name
+    }
+  });
+
+  it('sezon tylko z wynikiem (standings): zwycięzca z tabeli końcowej, z nazwą po botDisplay', () => {
+    const s = withDisplay({ names: { Stare: 'Weterani' } });
+    const a = s.league.archive![0];
+    a.result = '🏆 Stare (100 pkt)';
+    a.days = [];
+    a.standings = { teams: [{ name: a.teams![0].name!, points: 100 }] };
+    a.teams![0].name = 'Stare';
+    a.standings.teams![0].name = 'Stare';
+    const t = all(runCommand('tabela', { sezon: 3 }, s)) + all(runCommand('sezon', {}, s));
+    expect(t).toContain('🏆 Weterani (100 pkt)');
+    expect(t).not.toMatch(/\bStare\b/);
   });
 
   it('punkty i pingi bez zmian', () => {

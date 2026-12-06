@@ -70,7 +70,7 @@ describe('/dzien', () => {
 describe('/sezon i /zasady', () => {
   it('lista sezonów', () => {
     const e = runCommand('sezon', {}, C['solo-basic']).embeds![0];
-    expect(e.description).toContain('Sezon 2: 🏆 StaryWyga (21 pkt) (3 dni)');
+    expect(e.description).toContain('Sezon 2: 🏆 StaryWyga (26 pkt) (3 dni)');
     expect(e.description).toContain('Sezon 3: w toku · lider 1337 21/50');
   });
   it('zasady bieżącego sezonu z config.json', () => {

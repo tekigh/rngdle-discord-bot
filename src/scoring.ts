@@ -357,6 +357,27 @@ export function winnerCore(X: Ctx, e: Ended, m: SeasonModel): string {
   return `🏆 ${playerName(X, e.key!)} (${m.totals[e.key!]} pkt)`;
 }
 
+/**
+ * Winner text of a finished season, built from the data (so display names apply): the end found in the days,
+ * else the final table of a results-only season, else the stored `result` text (already filtered by applyDisplay),
+ * else the leader of the table.
+ */
+export function resultText(X: Ctx, model: SeasonModel): string {
+  if (model.ended) return winnerCore(X, model.ended, model);
+  const st = X.standings;
+  if (st && st.teams.length) {
+    const top = st.teams.filter((t) => t.points === st.teams[0].points);
+    return `🏆 ${top.map((t) => X.teams[t.index].name).join(' i ')} (${top[0].points} pkt)`;
+  }
+  if (st && st.players.length) {
+    const top = st.players.filter((p) => p.points === st.players[0].points);
+    return `🏆 ${top.map((p) => playerName(X, p.key)).join(' i ')} (${top[0].points} pkt)`;
+  }
+  if (X.result) return X.result;
+  const l = X.days.length ? leader(X, model) : null;
+  return l ? `🏆 ${l.name} (${l.points} pkt)` : 'zakończony';
+}
+
 /** Leader of the season that hasn't ended: { name, points, target }. */
 export function leader(X: Ctx, model: SeasonModel): { name: string; points: number; target: number } | null {
   if (X.mode === 'teams' && X.teams.length) {
