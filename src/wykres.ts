@@ -3,12 +3,13 @@
  * QuickChart is unavailable. Player names are always display names (botDisplay); autocomplete values are
  * roster positions ("#3"), so the original nick never appears in a choice.
  */
-import { GLOBAL_VIEWS, globalChart, rarityChart, PLAYER_KINDS, playerChart, playerHex, type ChartSpec, type GlobalView, type PlayerChartKind } from './chart';
+import { GLOBAL_VIEWS, globalChart, rarityChart, seasonPlacesChart, PLAYER_KINDS, playerChart, playerHex, type ChartSpec, type GlobalView, type PlayerChartKind } from './chart';
 import type { Embed, MessageBody } from './discord';
 import { applyDisplay } from './display';
 import { errorEmbed, seasonTableEmbeds, type SeasonView } from './format';
 import { renderChart } from './quickchart';
 import { ctxCurrent, leader, normName, playerName, standings, type LeagueConfig } from './scoring';
+import { allTimeStats, type AllTimeStats, type SeasonLine } from './alltime';
 import { playerSeries, playerStats, tableRanksByDay, teamTotalsByDay, totalsByDay, type DayRef, type PlayerDay, type PlayerStats } from './stats';
 import { ANSI, cutW } from './text';
 import { COLOR, fitEmbeds, fmtEP, fmtPts, ptsColor, table, TEAM_PALETTE, tierPaint, type Cell } from './view';
@@ -35,7 +36,7 @@ export function autocompleteChoices(config: LeagueConfig, typed: string): Array<
  * Which player: "#n" (an autocomplete choice), typed text (display name or nick, also a unique prefix),
  * or nothing = the caller via PLAYER_MAP. Returns the player key or an error text (shown ephemerally).
  */
-export function resolvePlayer(v: SeasonView, config: LeagueConfig, typed: string | undefined, callerId: string, players: Map<string, string>): { key: string } | string {
+export function resolvePlayer(v: SeasonView, config: LeagueConfig, typed: string | undefined, callerId: string, players: Map<string, string>, all?: SeasonView[]): { key: string } | string {
   let key: string | null = null;
   const t = (typed || '').trim();
   const idx = /^#(\d{1,3})$/.exec(t);
@@ -45,7 +46,7 @@ export function resolvePlayer(v: SeasonView, config: LeagueConfig, typed: string
     key = normName(name);
   } else if (t) {
     const q = normName(t);
-    const pool = [...currentRoster(config), ...v.X.roster];
+    const pool = [...currentRoster(config), ...v.X.roster, ...(all || []).flatMap((s) => s.X.roster)];
     const exact = pool.find((r) => r.key === q || normName(r.name) === q);
     if (exact) key = exact.key;
     else {
@@ -57,6 +58,7 @@ export function resolvePlayer(v: SeasonView, config: LeagueConfig, typed: string
     for (const [nick, id] of players) if (id === callerId) { key = nick; break; }
     if (!key) return 'Nie wiem, który gracz to Ty (brak w PLAYER_MAP): podaj nick w opcji `nick`.';
   }
+  if (all) return all.some((s) => s.X.byKey.has(key!) || s.X.standings?.players.some((p) => p.key === key)) ? { key } : 'Ten gracz nie grał w żadnym sezonie.';
   if (!v.X.byKey.has(key)) return `Ten gracz nie grał w sezonie ${v.X.season}.`;
   return { key };
 }
@@ -177,7 +179,7 @@ const vs = (me: number | null, lg: number | null, lowerBetter = false) => {
   return me === lg ? ' (= średnia)' : better ? ' ▲ lepiej niż średnia' : ' ▼ gorzej niż średnia';
 };
 
-export function playerCardEmbed(v: SeasonView, st: PlayerStats): Embed {
+export function playerCardEmbed(v: SeasonView, st: PlayerStats, allTime?: AllTimeStats | null): Embed {
   const { X } = v;
   const goal = teamMode(v) ? '' : `/${X.rules.winPoints}`;
   const fields: Array<{ name: string; value: string; inline?: boolean }> = [
@@ -198,6 +200,7 @@ export function playerCardEmbed(v: SeasonView, st: PlayerStats): Embed {
   );
   return {
     title: `Sezon ${X.season}${v.archived ? ' (archiwum)' : ''} · ${playerName(X, st.key)}`.slice(0, 256),
+    ...(allTime ? { description: `All-time: ${allTimeShort(allTime)} · \`/gracz zakres:all-time\`` } : {}),
     color: COLOR.info,
     fields,
     footer: { text: 'Liczone z dni, które się już rozstrzygnęły i liczą się do sezonu. Godzin rolli i liczby prób w danych nie ma.' +
@@ -205,9 +208,9 @@ export function playerCardEmbed(v: SeasonView, st: PlayerStats): Embed {
   };
 }
 
-export async function playerCardReply(v: SeasonView, key: string, quickchartKey?: string): Promise<ChartReply> {
+export async function playerCardReply(v: SeasonView, key: string, quickchartKey?: string, allTime?: AllTimeStats | null): Promise<ChartReply> {
   const st = playerStats(v.X, v.model, key);
-  const card = playerCardEmbed(v, st);
+  const card = playerCardEmbed(v, st, allTime);
   const text: MessageBody = { embeds: [card] };
   if (!st.days) return { msg: text, text };
   const r = await renderChart(rarityChart({ season: v.X.season, name: playerName(v.X, key), rarity: st.rarity, missed: st.missed }), quickchartKey);
@@ -217,3 +220,67 @@ export async function playerCardReply(v: SeasonView, key: string, quickchartKey?
     text: { content: NO_CHART, embeds: [card] },
   };
 }
+
+/* ── /gracz zakres:all-time ── */
+const plural = (n: number, one: string, few: string, many: string) =>
+  n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
+
+/** "7 sezonów, 2 wygrane" */
+export const allTimeShort = (a: AllTimeStats): string =>
+  `${a.played} ${plural(a.played, 'sezon', 'sezony', 'sezonów')}, ${a.won} ${plural(a.won, 'wygrana', 'wygrane', 'wygranych')}`;
+
+/** One season in the list: own place and points, the team's place in a team season. */
+export function seasonLineText(s: SeasonLine): string {
+  const own = s.place != null ? `**${s.place}.**/${s.of}${s.points != null ? ` · ${s.points} pkt` : ''}` : '';
+  const team = s.teams && s.team ? `drużyna ${s.team}${s.teamPlace != null ? ` ${s.teamPlace}./${s.teamsCount}` : ''}${s.teamPoints != null ? ` (${s.teamPoints} pkt)` : ''}` : '';
+  const tags = [s.won ? '🏆' : s.podium ? '🏅' : '', s.live ? '_w toku_' : '', s.source === 'standings' ? '_tylko wynik_' : ''].filter(Boolean).join(' · ');
+  return [`S${s.season}`, own, team, tags].filter(Boolean).join(' · ');
+}
+
+export function allTimeCardEmbed(a: AllTimeStats): Embed {
+  const lines = a.seasons.map(seasonLineText);
+  let list = lines.join('\n');
+  while (list.length > 1000 && lines.length > 1) { lines.shift(); list = '…\n' + lines.join('\n'); }
+  const live = a.played - a.finished;
+  const fields: Array<{ name: string; value: string; inline?: boolean }> = [
+    { name: 'Sezony', value: `**${a.played}** ${plural(a.played, 'rozegrany', 'rozegrane', 'rozegranych')}${live ? ` (${live} w toku)` : ''} · 🏆 **${a.won}** · 🏅 podia **${a.podiums}**`, inline: false },
+    { name: 'Miejsca i punkty w sezonach (punkty wg zasad danego sezonu, bez sumowania)', value: list || '—', inline: false },
+  ];
+  if (a.daySeasons) {
+    fields.push(
+      { name: 'Dni', value: `${a.days} (zrolowane ${a.rolled}, bez rolla **${a.missed}**)`, inline: true },
+      { name: 'Miejsca dnia', value: `🥇 pierwsze **${a.dayFirsts}** · ostatnie **${a.dayLasts}**`, inline: true },
+      { name: 'Średnie miejsce dnia', value: `**${f1(a.avgDayRank)}**`, inline: true },
+      { name: 'Najwyższy roll', value: a.bestRoll ? `${fmtEP(a.bestRoll.ep)} EP (${a.bestRoll.tierName}, sezon ${a.bestRoll.season}, dzień ${a.bestRoll.day + 1})` : '—', inline: true },
+      { name: 'Mediana EP', value: a.medianEP == null ? '—' : fmtEP(a.medianEP), inline: true },
+      { name: 'Najdłuższa seria na plusie', value: a.bestStreak ? `${a.bestStreak.len} ${plural(a.bestStreak.len, 'dzień', 'dni', 'dni')} (sezon ${a.bestStreak.season})` : '—', inline: true },
+    );
+  }
+  const foot = [
+    `Dane dzienne z ${a.daySeasons} z ${a.played} ${plural(a.played, 'sezonu', 'sezonów', 'sezonów')}${a.daySeasons < a.played ? ' (pozostałe mają tylko tabelę końcową)' : ''}.`,
+    'Wygrane i podia: miejsce gracza (solo) albo drużyny (sezon drużynowy), tylko zakończone sezony.',
+    a.approxDays ? `Rekordy EP bez ${a.approxDays} ${plural(a.approxDays, 'dnia', 'dni', 'dni')} z przybliżonymi EP.` : '',
+  ].filter(Boolean).join(' ');
+  return { title: `All-time · ${a.name}`.slice(0, 256), color: COLOR.info, fields, footer: { text: foot } };
+}
+
+/** /gracz zakres:all-time: the card plus a small chart of the final places (text card with a note without it). */
+export async function allTimeReply(views: SeasonView[], key: string, quickchartKey?: string): Promise<ChartReply> {
+  const a = allTimeStats(views, key);
+  const card = allTimeCardEmbed(a);
+  const text: MessageBody = { embeds: [card] };
+  if (!a.seasons.some((s) => s.place != null)) return { msg: text, text };
+  const latest = [...views].reverse().find((v) => v.X.byKey.has(key));
+  const color = latest ? playerHex(latest.X, latest.playerColors, key) : COLOR_HEX;
+  const spec = seasonPlacesChart({
+    name: a.name, color,
+    seasons: a.seasons.map((s) => ({ season: s.season, place: s.place, of: s.of, won: s.won, live: s.live, label: s.place != null ? `${s.place}.${s.points != null ? ` · ${s.points}` : ''}` : '' })),
+  });
+  const r = await renderChart(spec, quickchartKey);
+  if (!r.png) { console.warn('quickchart', r.reason); const noted = { content: NO_CHART, embeds: [card] }; return { msg: noted, text: noted }; }
+  return {
+    msg: { embeds: [{ ...card, image: { url: `attachment://${CHART_FILE}` } }], files: [{ name: CHART_FILE, type: 'image/png', data: r.png }] },
+    text: { content: NO_CHART, embeds: [card] },
+  };
+}
+const COLOR_HEX = '#5865f2';

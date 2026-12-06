@@ -57,7 +57,16 @@ export interface ArchiveEntry {
   roster?: string[];
   /** Optional, bot-only: a note shown with the season's rules (e.g. a rule changed mid-season). */
   note?: string;
+  /**
+   * Optional, bot-only: the final table of a season known only from its results (no days / no EP).
+   * In table order (first = winner). `teams` names must match the entry's `teams`; `players` may be missing
+   * in a team season when only team points are known.
+   */
+  standings?: { players?: Array<{ name: string; points: number }>; teams?: Array<{ name: string; points: number }> };
 }
+
+/** Final table of a results-only season, by player key / team index (table order). */
+export interface FinalStandings { players: Array<{ key: string; points: number }>; teams: Array<{ index: number; points: number }> }
 
 /** data/league.json of the league repository. */
 export interface LeagueData {
@@ -86,6 +95,8 @@ export interface Ctx {
   current: boolean;
   result?: string;
   note?: string;
+  /** results-only season (archive `standings`): its final table; such a season has no days */
+  standings?: FinalStandings;
 }
 
 export interface Row {
@@ -211,6 +222,15 @@ export function ctxArchive(a: ArchiveEntry, cfg: LeagueConfig): Ctx {
     current: false,
     result: a.result,
     ...(typeof a.note === 'string' && a.note ? { note: a.note } : {}),
+    ...(a.standings ? { standings: normStandings(a.standings, a.teams || []) } : {}),
+  };
+}
+
+function normStandings(s: NonNullable<ArchiveEntry['standings']>, teams: ConfigTeam[]): FinalStandings {
+  const teamIdx = (name: string) => teams.findIndex((t) => normName(t.name || '') === normName(name));
+  return {
+    players: (s.players || []).map((p) => ({ key: normName(p.name), points: Number(p.points) || 0 })),
+    teams: (s.teams || []).map((t) => ({ index: teamIdx(t.name), points: Number(t.points) || 0 })).filter((t) => t.index >= 0),
   };
 }
 

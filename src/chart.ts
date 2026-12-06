@@ -277,3 +277,48 @@ export function rarityChart(o: { season: number; name: string; rarity: Array<{ i
     },
   };
 }
+
+/* ── /gracz zakres:all-time: final place in every season ── */
+export interface SeasonPlacePoint { season: number; place: number | null; of: number; label: string; won: boolean; live: boolean }
+
+/**
+ * The player's own place in each season's final table (1 on top). Gold point = season won, hollow point = still running;
+ * a season with an unknown own place (only team points known) has a label but no point.
+ */
+export function seasonPlacesChart(o: { name: string; color: string; seasons: SeasonPlacePoint[] }): ChartSpec {
+  const labels = o.seasons.map((s) => `S${s.season}`);
+  const pts = o.seasons.map((s, i) => ({ s, i })).filter(({ s }) => s.place != null);
+  const gold = '#f0b232';
+  const max = Math.max(2, ...o.seasons.map((s) => s.of));
+  return {
+    width: 640,
+    height: 380,
+    chart: {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: o.name, borderColor: o.color, backgroundColor: o.color, borderWidth: 2.5, tension: 0, clip: 14, spanGaps: true,
+          data: pts.map(({ s, i }) => ({ x: labels[i], y: s.place, label: s.label })),
+          pointRadius: pts.map(({ s }) => (s.won ? 8 : 5)),
+          pointBackgroundColor: pts.map(({ s }) => (s.live ? 'rgba(0,0,0,0)' : s.won ? gold : o.color)),
+          pointBorderColor: pts.map(({ s }) => (s.won ? gold : o.color)),
+          pointBorderWidth: 2,
+          datalabels: { display: true, align: 'top', anchor: 'end', offset: 6, color: STYLE.text, font: font(12, 'bold'), clamp: true },
+        }],
+      },
+      options: {
+        animation: false,
+        layout: { padding: { top: 18, right: 24, bottom: 4, left: 4 } },
+        plugins: {
+          title: { display: true, text: `${o.name} · miejsce w kolejnych sezonach`, color: STYLE.text, font: font(16, 'bold'), padding: { top: 6, bottom: 8 } },
+          legend: { display: false }, tooltip: { enabled: false }, datalabels: { display: false },
+        },
+        scales: {
+          x: { type: 'category', grid: { color: STYLE.grid }, ticks: ticks({ font: font(14, 'bold') }), title: axisTitle('sezon') },
+          y: { reverse: true, min: 1, max, grid: { color: STYLE.grid }, ticks: ticks({ stepSize: 1, precision: 0 }), title: axisTitle('miejsce w tabeli sezonu') },
+        },
+      },
+    },
+  };
+}

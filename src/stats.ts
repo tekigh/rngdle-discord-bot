@@ -33,7 +33,16 @@ export interface PlayerDay {
 }
 
 /** Season-table place of every player after each day (same order as standings(): insta, points, that day's rank, roster order). */
+const ranksMemo = new WeakMap<SeasonModel, Array<Record<string, number>>>();
 export function tableRanksByDay(X: Ctx, model: SeasonModel): Array<Record<string, number>> {
+  // pure in (X, model) and asked for several times per command (series, stats, all-time): computed once per model
+  const hit = ranksMemo.get(model);
+  if (hit) return hit;
+  const out = tableRanksByDayRaw(X, model);
+  ranksMemo.set(model, out);
+  return out;
+}
+function tableRanksByDayRaw(X: Ctx, model: SeasonModel): Array<Record<string, number>> {
   const totals: Record<string, number> = Object.fromEntries(X.roster.map((r) => [r.key, 0]));
   const end = model.ended ? model.ended.day : Infinity;
   const instaKey = model.ended && model.ended.type === 'insta' ? model.ended.key : null;

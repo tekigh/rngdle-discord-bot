@@ -157,9 +157,25 @@
       {
         "type": 4,
         "name": "sezon",
-        "description": "Numer sezonu (archiwum)",
+        "description": "Numer sezonu (archiwum); przy zakres:all-time pomijany",
         "required": false,
         "min_value": 1
+      },
+      {
+        "type": 3,
+        "name": "zakres",
+        "description": "Jeden sezon (domyślnie) albo wszystkie sezony",
+        "required": false,
+        "choices": [
+          {
+            "name": "sezon",
+            "value": "sezon"
+          },
+          {
+            "name": "all-time",
+            "value": "all-time"
+          }
+        ]
       }
     ]
   },

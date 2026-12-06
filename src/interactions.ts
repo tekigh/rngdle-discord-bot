@@ -7,7 +7,8 @@ import { loadConfigCached, loadSnapshot } from './github';
 import { gimpsonCommand } from './gimpson';
 import { buildPreview } from './preview';
 import { dayLabelFromState, loadState, playerMap } from './state';
-import { autocompleteChoices, globalChartReply, playerCardReply, parseKind, parseView, playerChartReply, resolvePlayer, type ChartReply } from './wykres';
+import { allSeasons, allTimeStats } from './alltime';
+import { allTimeReply, autocompleteChoices, globalChartReply, playerCardReply, parseKind, parseView, playerChartReply, resolvePlayer, type ChartReply } from './wykres';
 
 interface InteractionOption { type?: number; name: string; value?: number | string | boolean; focused?: boolean; options?: InteractionOption[] }
 
@@ -116,14 +117,20 @@ async function autocomplete(env: Env, it: Interaction): Promise<Array<{ name: st
 async function chartCommand(env: Env, it: Interaction, opts: Options): Promise<ChartReply | MessageBody> {
   const s = settings(env);
   const snap = await loadSnapshot(env.GITHUB_TOKEN, s);
-  const v = pickSeason(snap.config, snap.league, typeof opts.sezon === 'number' ? opts.sezon : null);
+  const allTime = opts.cmd === 'gracz' && opts.zakres === 'all-time';
+  // all-time ignores `sezon`: it is about every season
+  const v = pickSeason(snap.config, snap.league, !allTime && typeof opts.sezon === 'number' ? opts.sezon : null);
   if (typeof v === 'string') return { embeds: [errorEmbed(v)] };
   if (opts.sub === 'gracz' || opts.cmd === 'gracz') {
     const typed = typeof opts.nick === 'string' ? opts.nick : undefined;
     const players = typed ? new Map<string, string>() : await playerMap(env); // reads only
-    const who = resolvePlayer(v, snap.config, typed, it.member?.user?.id ?? it.user?.id ?? '', players);
+    const views = opts.cmd === 'gracz' ? allSeasons(snap.config, snap.league) : undefined;
+    const who = resolvePlayer(v, snap.config, typed, it.member?.user?.id ?? it.user?.id ?? '', players, allTime ? views : undefined);
     if (typeof who === 'string') return { embeds: [errorEmbed(who)] };
-    return opts.cmd === 'gracz' ? playerCardReply(v, who.key, env.QUICKCHART_KEY) : playerChartReply(v, who.key, parseKind(opts.typ), env.QUICKCHART_KEY);
+    if (allTime) return allTimeReply(views!, who.key, env.QUICKCHART_KEY);
+    return opts.cmd === 'gracz'
+      ? playerCardReply(v, who.key, env.QUICKCHART_KEY, allTimeStats(views!, who.key))
+      : playerChartReply(v, who.key, parseKind(opts.typ), env.QUICKCHART_KEY);
   }
   if (opts.sub === 'global') return globalChartReply(v, parseView(opts.widok), env.QUICKCHART_KEY);
   return { embeds: [errorEmbed('Nieznany rodzaj wykresu.')] };

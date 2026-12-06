@@ -47,7 +47,23 @@ for (const file of args.sezon) {
   if (new Set(keys).size !== keys.length) fail(`${where}: dwa nicki w rosterze dają ten sam klucz (wielkość liter i znaki się nie liczą).`);
   const r = a.rules;
   if (!r || !r.quality || !r.placement || !r.notRolled || !Number(r.winPoints)) fail(`${where}: niepełne "rules" (quality, placement, notRolled, winPoints).`);
-  if (!Array.isArray(a.days) || !a.days.length) fail(`${where}: brak dni.`);
+  const st = a.standings;
+  if (st) {
+    // results-only season: no days, the final table instead
+    if (!Array.isArray(a.days) || a.days.length) fail(`${where}: sezon ze "standings" ma mieć "days": [].`);
+    const players = st.players || [], teams = st.teams || [];
+    if (!players.length && !teams.length) fail(`${where}: puste "standings".`);
+    for (const p of players) {
+      if (!keys.includes(normName(p.name))) fail(`${where}: "standings.players": gracza nie ma w rosterze (sprawdź nicki).`);
+      if (!Number.isFinite(Number(p.points))) fail(`${where}: "standings.players": niepoprawne punkty.`);
+    }
+    const teamNames = (a.teams || []).map((t) => normName(t.name || ''));
+    for (const t of teams) {
+      if (!teamNames.includes(normName(t.name))) fail(`${where}: "standings.teams": drużyny nie ma w "teams".`);
+      if (!Number.isFinite(Number(t.points))) fail(`${where}: "standings.teams": niepoprawne punkty.`);
+    }
+    for (const t of a.teams || []) for (const m of t.members || []) if (!keys.includes(normName(m))) fail(`${where}: członek drużyny spoza rosteru.`);
+  } else if (!Array.isArray(a.days) || !a.days.length) fail(`${where}: brak dni.`);
   a.days.forEach((d, i) => {
     for (const [name, ep] of Object.entries(d.rolls || {})) {
       if (!keys.includes(normName(name))) fail(`${where}: dzień ${i + 1}: gracza nie ma w rosterze (sprawdź nicki).`);
@@ -58,7 +74,7 @@ for (const file of args.sezon) {
   });
   if (a.mode === 'teams' && !(Array.isArray(a.teams) && a.teams.length)) fail(`${where}: tryb drużyn bez "teams".`);
   archive.push(a);
-  console.log(`+ sezon ${season}: ${a.days.length} dni, ${a.roster.length} graczy, przybliżonych dni: ${a.days.filter((d) => d.approx === true).length}`);
+  console.log(`+ sezon ${season}: ${st ? "tylko wynik (standings)" : `${a.days.length} dni`}, ${a.roster.length} graczy, przybliżonych dni: ${a.days.filter((d) => d.approx === true).length}`);
 }
 
 // season order (stable for entries that the userscript itself wrote)
