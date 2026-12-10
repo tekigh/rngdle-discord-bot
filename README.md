@@ -10,7 +10,12 @@ Bot Discord dla ligi znajomych w [RNGdle](https://rngdle.com), działający jako
 ## Polski
 
 ### Co robi bot
-Wyniki ligi zbiera skrypt Tampermonkey (nie jest częścią tego repo): kiedy ktoś otworzy ranking znajomych na rngdle.com, skrypt zapisuje rolle do **prywatnego** repozytorium GitHub (`config.json` + `data/league.json`). Bot tylko **czyta** te pliki i:
+Wyniki ligi trafiają do **prywatnego** repozytorium GitHub (`config.json` + `data/league.json`) na dwa sposoby:
+
+- **sam bot** co minutę pyta publiczne API rngdle.com (`/api/users/<nick>/rolls`, bez logowania) o ostatni roll graczy, którzy dziś jeszcze nie rollowali (najwyżej 5 zapytań na minutę, każdy gracz co ok. 2 minuty, w ostatnich minutach dnia co minutę), i zapisuje nowe rolle do `data/league.json` tak samo jak skrypt (świeży plik, scalenie, zapis tylko przy zmianie, zamknięcie sezonu); wyłączysz to zmienną `RNGDLE_SYNC = "off"`,
+- **skrypt Tampermonkey** (nie jest częścią tego repo; zostaje jako zapas): kiedy ktoś otworzy ranking znajomych na rngdle.com, zapisuje rolle do tego samego pliku.
+
+Na podstawie tych plików bot:
 
 - odpowiada na komendy **`/tabela`**, **`/dzien`**, **`/sezon`**, **`/zasady`** (także dla zakończonych sezonów z archiwum) i **`/gimpson`**; odpowiedzi są **publiczne**, a tylko komunikaty błędów („Ups…”) i `/podglad` (test właściciela) widzi wyłącznie wpisujący,
 - odpowiada losową linią z pliku `gimpson.txt`, gdy ktoś oznaczy bota (@Gimpson) na kanale ligi,
@@ -103,22 +108,23 @@ tabela: 3. → 1. ▲2
   - `names`: dokładna nazwa gracza albo drużyny (bez rozróżniania wielkości liter) → nazwa do pokazania.
   - `blockedWords`: fragmenty; jeśli nazwa zawiera fragment (bez wielkości liter, cyfry i znaki zamiast liter też się liczą, np. `0`→`o`, `1`→`i`, `3`→`e`), bot pokazuje `Gracz N` / `Drużyna N` (N = kolejność w `config.json`). Wpis w `names` ma pierwszeństwo.
   - Brak pola = bez zmian. Zły format = jedno ostrzeżenie w logach (bez treści) i brak zamian. `/podglad` pokazuje, ile nazw zamieniono.
+- `rngdleNames`: nazwa konta na rngdle.com, gdy różni się od nicku w rosterze, np. `"rngdleNames": { "PanKot": "pan_kot" }` (nick z rosteru → nazwa z adresu `rngdle.com/u/<nazwa>`). Bez wpisu bot pyta o nick z rosteru. Nick, którego rngdle nie zna, jest pomijany do końca dnia, a w logach pojawia się jedno ostrzeżenie z liczbą takich nicków (bez nazw).
 
 ### Architektura
 - **Worker** obsługuje komendy jako *HTTP interactions*: weryfikuje podpis Ed25519 (Web Crypto), od razu odpowiada „myśli…”, a potem pobiera dane z GitHuba i podmienia odpowiedź.
 - **Jeden Cron Trigger co minutę** (`* * * * *`). Kod sam liczy czas w strefie Europe/Warsaw (ze zmianą czasu) i dzień gry RNGdle (reset o północy UTC) i decyduje, co jest do zrobienia.
 - **Workers KV** przechowuje stan: hash danych, ogłoszone rolle, znaczniki „przypomnienie/podsumowanie wysłane”, przypisanie dni ligi do dni gry.
-- **Prywatne repo z danymi** jest czytane przez GitHub API fine-grained tokenem tylko do odczytu. Bot niczego nie zapisuje do repo.
+- **Prywatne repo z danymi** jest czytane przez GitHub API fine-grained tokenem. Do repo bot zapisuje tylko `data/league.json`, i tylko gdy znajdzie nowy roll (wymaga *Contents: Read and write*; z tokenem tylko do odczytu wszystko poza tym zapisem działa jak dawniej).
 
-Kod: `src/scoring.ts` (punktacja), `src/gameday.ts` (czas), `src/format.ts` (komendy), `src/notify.ts` (powiadomienia), `src/scheduler.ts` (cron), `src/state.ts` (KV), `src/interactions.ts` + `src/discord.ts` (Discord), `src/github.ts`.
+Kod: `src/poll.ts` + `src/rngdle.ts` + `src/leaguewrite.ts` (rolle z rngdle.com i zapis jak w skrypcie), `src/scoring.ts` (punktacja), `src/gameday.ts` (czas), `src/format.ts` (komendy), `src/notify.ts` (powiadomienia), `src/scheduler.ts` (cron), `src/state.ts` (KV), `src/interactions.ts` + `src/discord.ts` (Discord), `src/github.ts`.
 
 ### Limity darmowego planu i jak je respektujemy
 | Limit | Jak |
 |---|---|
-| **1000 zapisów KV / dobę** | Jeden klucz `state`, zapisywany **tylko gdy jego treść się zmieniła**. Typowa doba: ~1 zapis na aktualizację danych + kilka znaczników (test symulujący dobę: 32 zmiany danych → 34 zapisy). |
+| **1000 zapisów KV / dobę** | Klucz `state` zapisywany **tylko gdy jego treść się zmieniła**; klucz `poll` (rolle z rngdle.com) raz na dzień gry + raz na każdy znaleziony roll. Typowa doba: ~1 zapis na aktualizację danych + kilka znaczników (test symulujący dobę: 32 zmiany danych → 34 zapisy). |
 | **100 000 odczytów KV / dobę** | 1 odczyt na uruchomienie crona (1440/dobę) + 1 na komendę. |
 | **10 ms CPU / wywołanie** | Bez bibliotek; na danych 115 KiB (10 sezonów w archiwum) parsowanie + punktacja + wiadomości to ok. 0,5 ms. |
-| **50 subrequestów / wywołanie** | Typowy przebieg crona: **1** zapytanie warunkowe (`If-None-Match` → 304, nie zużywa limitu GitHuba). Maksymalnie ok. 8. |
+| **50 subrequestów / wywołanie** | Typowy przebieg crona: zapytania warunkowe do GitHuba (`If-None-Match` → 304, nie zużywają limitu GitHuba) + najwyżej 5 małych zapytań do rngdle.com (żadnych, gdy wszyscy już rollowali). Ze znalezionym rollem: + odczyt i zapis `league.json`. Maksymalnie ok. 20. |
 | **Duplikaty** | Najpierw wysyłka, potem zapis stanu; każda wiadomość ma `nonce` z `enforce_nonce`, więc Discord odrzuca powtórkę. |
 
 ### Wdrożenie krok po kroku
@@ -138,9 +144,9 @@ npx wrangler login
 - *OAuth2 → URL Generator*: zakresy **`bot`** i **`applications.commands`**, uprawnienia **View Channel**, **Send Messages**, **Embed Links** → otwórz link i dodaj bota na serwer. (Jeśli bot był dodany bez `applications.commands`, dodaj go jeszcze raz tym linkiem.)
 - W Discordzie: *Ustawienia → Zaawansowane → Tryb dewelopera*. Potem PPM na kanał → **Kopiuj ID kanału**, PPM na serwer → **Kopiuj ID serwera**, PPM na gracza → **Kopiuj ID użytkownika**.
 
-**3. Token GitHub (tylko odczyt)**
+**3. Token GitHub**
 GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*:
-*Repository access*: **Only select repositories** → repo z danymi; *Permissions → Contents*: **Read-only**. Nic więcej.
+*Repository access*: **Only select repositories** → repo z danymi; *Permissions → Contents*: **Read and write** (bot zapisuje nowe rolle z rngdle.com do `data/league.json`; z **Read-only** działa wszystko poza tym zapisem). Nic więcej.
 
 **4. KV**
 ```powershell
@@ -205,7 +211,7 @@ Potem zamknij terminal (token znika z sesji). Bez `DISCORD_GUILD_ID` komendy rej
 2. **Komendy**: `/tabela`, `/dzien`, `/zasady` działają i zgadzają się ze stroną ligi.
 3. **Logi crona**: `npx wrangler tail` pokazuje co minutę wywołanie *scheduled*. Pierwsze uruchomienie zapisuje stan i **niczego nie wysyła** (log `cron {"fetched":true,"changed":true,"sent":[],"wrote":true}`), kolejne bez zmian danych nie logują nic. Błąd konfiguracji wygląda tak: `Konfiguracja: Brak konfiguracji: nie ustawiono GITHUB_REPO…`.
 4. **Stan w KV**: `npx wrangler kv key get state --binding STATE --remote` zwraca JSON z `hash` i `gamedays`.
-5. **Pierwszy roll**: po zapisaniu wyników przez skrypt wiadomość „🎲 Nowy roll” pojawia się w ciągu ok. minuty.
+5. **Pierwszy roll**: wiadomość „🎲 Nowy roll” pojawia się zwykle 1–3 minuty po rollu (bot sam pyta rngdle.com), a po zapisie przez skrypt w ciągu ok. minuty.
 6. **20:00**: przypomnienie z pingami (albo „Brak danych z dzisiaj…”).
 7. **Podsumowanie**: gdy wszyscy zrolują, albo 15 min przed resetem (zimą 0:45, latem 1:45).
 8. **Zużycie**: Cloudflare Dashboard → *Workers & Pages* → bot → *Metrics* (CPU) i *Storage & Databases → KV* (liczba zapisów).
@@ -221,7 +227,12 @@ npm test
 ## English
 
 ### What it does
-League results are collected by a Tampermonkey userscript (not part of this repo): whenever somebody opens the friends leaderboard on rngdle.com, it saves the rolls to a **private** GitHub repository (`config.json` + `data/league.json`). The bot only **reads** those files and:
+League results reach a **private** GitHub repository (`config.json` + `data/league.json`) in two ways:
+
+- **the bot itself** asks rngdle.com's public API (`/api/users/<nick>/rolls`, no login) every minute for the latest roll of the players who haven't rolled yet today (at most 5 requests a minute, each player about every 2 minutes, every minute near the reset) and saves new rolls to `data/league.json` the way the userscript does (fresh file, merge, write only on change, season rollover); turn it off with `RNGDLE_SYNC = "off"`,
+- **a Tampermonkey userscript** (not part of this repo, kept as a backup): whenever somebody opens the friends leaderboard on rngdle.com, it saves the rolls to the same file.
+
+From those files the bot:
 
 - answers **`/tabela`** (standings), **`/dzien`** (day results), **`/sezon`** (season overview), **`/zasady`** (scoring rules), also for finished seasons, and **`/gimpson`**; replies are **public**, only errors and the owner's `/podglad` test are ephemeral,
 - replies with a random line from `gimpson.txt` (data repo, one line per message, `#` = comment) when somebody mentions the bot; needs View Channel, Read Message History and Send Messages, but **not** the privileged Message Content intent,
@@ -247,20 +258,21 @@ Example messages are shown in the Polish section above (the bot speaks Polish). 
 - `botDisplay`: display names used **only in the bot's messages** (data, points and pings are unchanged):
   `{"names": {"name in data": "name to show"}, "blockedWords": ["fragment"]}`.
   `names` matches the exact player/team name, case-insensitive. `blockedWords` matches fragments (case-insensitive, with digit/symbol look-alikes such as `0`→`o`, `1`→`i`, `3`→`e`); a match is shown as `Gracz N` / `Drużyna N` (N = order in `config.json`) unless it has a `names` entry. Missing field = no change; invalid format = one log warning (without content) and no replacements.
+- `rngdleNames`: the rngdle.com account name when it differs from the roster nick, e.g. `"rngdleNames": { "PanKot": "pan_kot" }` (as in `rngdle.com/u/<name>`). A nick rngdle doesn't know is skipped for the rest of the day, with one log warning giving only the count.
 
 ### Architecture
 - The **Worker** handles slash commands as *HTTP interactions*: it verifies the Ed25519 signature with Web Crypto, replies "thinking…" right away, then fetches the data from GitHub and edits the reply.
 - **One Cron Trigger every minute** (`* * * * *`). The code computes Europe/Warsaw wall-clock time (DST included) and the RNGdle game day (reset at midnight UTC) and decides what is due.
 - **Workers KV** keeps the state: data hash, announced rolls, "reminder/summary sent" markers, mapping of league days to game days.
-- The **private data repo** is read through the GitHub API with a read-only fine-grained token. The bot never writes to it.
+- The **private data repo** is read through the GitHub API with a fine-grained token. The bot writes only `data/league.json`, and only when it found a new roll (needs *Contents: Read and write*; with a read-only token everything except that write works as before).
 
 ### Free plan limits and how they are respected
 | Limit | How |
 |---|---|
-| **1,000 KV writes / day** | A single `state` key, written **only when its content changed**: ~1 write per data update + a few daily markers (a simulated day: 32 data updates → 34 writes). |
+| **1,000 KV writes / day** | The `poll` key (rngdle.com rolls): once per game day + once per roll found. The `state` key, written **only when its content changed**: ~1 write per data update + a few daily markers (a simulated day: 32 data updates → 34 writes). |
 | **100,000 KV reads / day** | 1 read per cron run (1,440/day) + 1 per command. |
 | **10 ms CPU / invocation** | No libraries; 115 KiB of data (10 archived seasons) takes ~0.5 ms to parse, score and format. |
-| **50 subrequests / invocation** | A typical cron run makes **1** conditional request (`If-None-Match` → 304, which doesn't count against GitHub's rate limit); at most ~8. |
+| **50 subrequests / invocation** | A typical cron run: conditional GitHub requests (`If-None-Match` → 304, not counted against GitHub's rate limit) + at most 5 small rngdle.com requests (none once everybody rolled); with a new roll + reading and writing `league.json`. At most ~20. |
 | **Duplicates** | Messages are sent before the state is saved, and every message carries a `nonce` with `enforce_nonce`, so Discord drops a repeat. |
 
 ### Deployment
@@ -268,7 +280,7 @@ Requirements: Node.js 18+, a (free) Cloudflare account, a Discord application, a
 
 1. `npm install`, `npx wrangler login`.
 2. **Discord application** ([Developer Portal](https://discord.com/developers/applications)): copy the **Application ID** and **Public Key**; *Bot* → **Reset Token**; *OAuth2 → URL Generator*: scopes **`bot`** + **`applications.commands`**, permissions **View Channel**, **Send Messages**, **Embed Links**, and invite the bot. Enable Developer Mode in Discord to copy channel, server and user IDs.
-3. **GitHub token**: fine-grained, *Only select repositories* → the data repo, *Contents: Read-only*.
+3. **GitHub token**: fine-grained, *Only select repositories* → the data repo, *Contents: Read and write* (for the rngdle.com roll sync; *Read-only* works for everything else).
 4. **KV**: `npx wrangler kv namespace create STATE` and paste the `id` into `wrangler.toml`.
 5. **Secrets** (`npx wrangler secret put NAME`, the value is typed at the prompt): `DISCORD_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`, `DISCORD_CHANNEL_ID`, `GITHUB_TOKEN`, `GITHUB_REPO` (`your-login/your-data-repo`), `PLAYER_MAP`, a one-line JSON object mapping the rngdle nick to the Discord user ID (as a string):
    `{"KostkaLosu":"123456789012345678","Zolty_Kot":"234567890123456789"}`
@@ -284,7 +296,7 @@ Settings live in `wrangler.toml` → `[vars]`: `DAY_RESET_UTC` (default `00:00`)
 2. `/tabela`, `/dzien`, `/zasady` answer and match the league website.
 3. `npx wrangler tail` shows a *scheduled* run every minute; the first run stores the state and sends nothing.
 4. `npx wrangler kv key get state --binding STATE --remote` returns the state JSON.
-5. A "🎲 Nowy roll" message appears about a minute after the userscript saves new results.
+5. A "🎲 Nowy roll" message appears usually 1–3 minutes after the roll (the bot asks rngdle.com itself), or about a minute after the userscript saves new results.
 6. The 20:00 reminder and the day summary arrive.
 7. Cloudflare dashboard: CPU time and KV write count stay low.
 

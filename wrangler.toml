@@ -26,6 +26,7 @@ GIMPSON_PATH = "gimpson.txt"         # Gimpson's lines (data repo): one per line
 DAY_RESET_UTC = "00:00"              # RNGdle day reset (UTC). 00:00 UTC = 1:00 (winter) / 2:00 (summer) in Poland
 REMINDER_TIME = "20:00"              # Polish time: ping players without a roll
 SUMMARY_FALLBACK_MINUTES = "15"      # day summary at the latest this many minutes before the reset
+RNGDLE_SYNC = "on"                   # "off": don't fetch rolls from rngdle.com (only the userscript saves them)
 # One-off configuration self-test (logs to `wrangler tail`, sends one test message). Off when empty;
 # runs once per value:  npx wrangler deploy --var SELFTEST_ID:1
 SELFTEST_ID = ""

@@ -23,6 +23,8 @@ export interface Env {
   PLAYER_MAP?: string;
   /** optional QuickChart API key (paid plan, lifts the rate limit); without it the free plan is used */
   QUICKCHART_KEY?: string;
+  /** "off" turns off the bot's own roll sync from rngdle.com (default on) */
+  RNGDLE_SYNC?: string;
 }
 
 /** Missing or wrong bot configuration (shown to the user as is). */

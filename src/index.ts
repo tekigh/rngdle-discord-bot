@@ -1,10 +1,12 @@
 import { ConfigError, settings, type Env } from './env';
 import { runMentions } from './gimpson';
 import { handleInteraction } from './interactions';
+import { pollRolls, syncEnabled } from './poll';
 import { logSafe, runScheduled } from './scheduler';
 import { selfTestIfRequested } from './selftest';
 
 let lastMentionProblem: string | null = null;
+let lastPollProblem: string | null = null;
 
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -17,6 +19,18 @@ export default {
   async scheduled(event: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
     try {
       await selfTestIfRequested(env, settings(env)).catch((e) => console.error(`[selftest] ${(e as Error).message}`));
+      // rolls from rngdle.com first, so a new roll is announced by runScheduled in the same minute.
+      // Separate: a problem with rngdle.com or a GitHub write never blocks the league messages.
+      if (syncEnabled(env)) {
+        try {
+          const p = await pollRolls(env, settings(env), event.scheduledTime || Date.now());
+          if (p.found || p.wrote) console.log('poll', JSON.stringify({ checked: p.checked, found: p.found, wrote: p.wrote }));
+          if (p.problem && p.problem !== lastPollProblem) console.warn(`poll: ${p.problem}`); // once per isolate, no names
+          lastPollProblem = p.problem ?? null;
+        } catch (e) {
+          if (!(e instanceof ConfigError)) console.error(`poll: ${(e as Error).message}`);
+        }
+      }
       const r = await runScheduled(env, event.scheduledTime || Date.now());
       if (r.sent.length || r.wrote) console.log('cron', JSON.stringify(logSafe(r)));
     } catch (e) {

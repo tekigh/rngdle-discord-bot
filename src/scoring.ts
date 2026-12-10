@@ -41,6 +41,8 @@ export interface LeagueConfig {
   tiers?: Record<string, number>;
   /** Optional, bot-only: display names in messages (see display.ts). */
   botDisplay?: unknown;
+  /** Optional, bot-only: user name on rngdle.com when it differs from the nick, { "<nick>": "<rngdle name>" } (roll sync). */
+  rngdleNames?: Record<string, string>;
 }
 
 /** `approx: true` = the EP of this day are placeholders (only tiers and order are real): scored normally, left out of EP records. */
