@@ -198,4 +198,29 @@ describe('odpytywanie rngdle.com (pollRolls)', () => {
     expect(JSON.stringify(sent[0])).toContain('Bravo');
     expect(sent[0].allowed_mentions).toEqual({ parse: [] });
   });
+  it('brak prawa zapisu (403): rolle zapamiętane, zapis ponawiany co minutę, bez pingu o 20:00 dla graczy znalezionych na rngdle', async () => {
+    setLeague({ season: 1, days: [{ date: '2026-12-02', rolls: { alfa: 12000 } }], archive: [] });
+    repo.commitMs = at('2026-12-02T08:00:00Z'); // the day was saved today
+    site = { alfa: { at: '2026-12-02T07:30:00Z', ep: 12000 }, bravo: { at: '2026-12-02T17:40:00Z', ep: 3000 }, charlie_x: { at: '2026-12-01T09:00:00Z', ep: 1 } };
+    const e = env({ PLAYER_MAP: JSON.stringify({ Alfa: '111111111111111111', Bravo: '222222222222222222', Charlie_X: '333333333333333333' }) });
+    await runScheduled(e, at('2026-12-02T18:00:00Z')); // first run: remembers the state, sends nothing
+    putStatus = Array(20).fill(403);
+    let r;
+    for (const m of ['18:50', '18:51', '18:52', '18:53']) r = await pollRolls(e, s(), at(`2026-12-02T${m}:00Z`));
+    expect(r!.problem).toMatch(/brak prawa zapisu/);
+    expect(pollState()).toMatchObject({ found: { alfa: 12000, bravo: 3000 }, unsaved: true });
+    expect(league().days![0].rolls).toEqual({ alfa: 12000 });
+    const kvBefore = kvWrites;
+    await pollRolls(e, s(), at('2026-12-02T18:54:00Z'));
+    expect(kvWrites).toBe(kvBefore); // a failing retry doesn't write KV again
+    await runScheduled(e, at('2026-12-02T19:00:00Z')); // 20:00 in Poland
+    const rem = sent.find((m) => String(m.content).startsWith('⏰'))!;
+    expect(rem.allowed_mentions.users).toEqual(['333333333333333333']); // only the player who really hasn't rolled
+    expect(rem.content).toContain('(1/3)');
+    putStatus = []; // token fixed: the next minute saves the rolls
+    const ok = await pollRolls(e, s(), at('2026-12-02T19:01:00Z'));
+    expect([ok.wrote, ok.problem]).toEqual([true, undefined]);
+    expect(league().days![0].rolls).toEqual({ alfa: 12000, bravo: 3000 });
+    expect(pollState().unsaved).toBeUndefined();
+  });
 });

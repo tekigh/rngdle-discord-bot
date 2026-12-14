@@ -12,6 +12,7 @@ import { gameDayOf, minutesToReset, warsawClock, warsawDue } from './gameday';
 import { getFile, lastCommitMs, parseJson } from './github';
 import { newRollsMessage, noDataReminder, noDataSummary, rankMap, reminderMessage, seasonEndMessage, summaryMessage } from './notify';
 import type { LeagueConfig, LeagueData } from './scoring';
+import { rolledToday } from './poll';
 import { loadState, playerMap, saveState, sha1, type BotState } from './state';
 
 const prevDay = (d: string): string => new Date(Date.parse(d + 'T00:00:00Z') - 86_400_000).toISOString().slice(0, 10);
@@ -116,7 +117,7 @@ export async function runScheduled(env: Env, nowMs: number): Promise<RunReport> 
     st.reminded = pl.date;
     if (latestGD !== today) out.push({ id: `nodata:${pl.date}`, msg: noDataReminder(st.updatedAt) });
     else {
-      const msg = reminderMessage(v, await playerMap(env), st.updatedAt);
+      const msg = reminderMessage(v, await playerMap(env), st.updatedAt, await rolledToday(env, today));
       if (msg) out.push({ id: `rem:${pl.date}`, msg });
     }
   }

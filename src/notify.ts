@@ -45,10 +45,11 @@ export function noDataReminder(updatedAt: number | null): MessageBody {
 }
 
 /** 20:00: ping everybody without a roll (and not marked skipped). Null when everybody has rolled. */
-export function reminderMessage(v: SeasonView, players: Map<string, string>, updatedAt: number | null): MessageBody | null {
+/** `rolledOnSite`: players the bot already saw roll today on rngdle.com (even if saving it to the data failed): no ping. */
+export function reminderMessage(v: SeasonView, players: Map<string, string>, updatedAt: number | null, rolledOnSite?: Set<string>): MessageBody | null {
   const { X, model } = v;
   const di = X.days.length - 1;
-  const pending = pendingPlayers(X, model, di);
+  const pending = pendingPlayers(X, model, di).filter((k) => !rolledOnSite?.has(k));
   if (!pending.length) return null;
   const ids: string[] = [];
   const who = pending.map((k) => {
