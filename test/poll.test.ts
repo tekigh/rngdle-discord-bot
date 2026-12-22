@@ -5,6 +5,7 @@ import { applyBoard, normalizeLeague, recordBoard, serializeLeague } from '../sr
 import { KEY_POLL, pickBatch, pollRolls, rngdleName, syncStatus, type PollState } from '../src/poll';
 import { runScheduled } from '../src/scheduler';
 import { settings } from '../src/env';
+import { playerMap } from '../src/state';
 import type { LeagueConfig, LeagueData } from '../src/scoring';
 
 /* Fictional league only. Game day = UTC date (reset 00:00 UTC). */
@@ -129,6 +130,15 @@ describe('zapis jak w skrypcie (leaguewrite)', () => {
     expect(L.prevDay).toEqual({ rolls: { alfa: 12000, bravo: 4000, charliex: 7000 } });
     expect(L.days).toEqual([{ date: 'd3', rolls: { bravo: 9000 } }]);
     expect(L.archive[0]).toMatchObject({ standings: { players: [{ name: 'Alfa', points: 3 }] }, note: 'x' });
+  });
+});
+
+describe('playerMap', () => {
+  it('klucz KV „players” uzupełnia sekret PLAYER_MAP i ma pierwszeństwo; złe ID pomijane', async () => {
+    const e = env({ PLAYER_MAP: JSON.stringify({ Alfa: '111111111111111111', Bravo: '222222222222222222' }) });
+    expect(Object.fromEntries(await playerMap(e))).toEqual({ alfa: '111111111111111111', bravo: '222222222222222222' });
+    kv.set('players', JSON.stringify({ Charlie_X: '333333333333333333', Bravo: '999999999999999999', Obcy: 'x' }));
+    expect(Object.fromEntries(await playerMap(e))).toEqual({ alfa: '111111111111111111', bravo: '999999999999999999', charliex: '333333333333333333' });
   });
 });
 

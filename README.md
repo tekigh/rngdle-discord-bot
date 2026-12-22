@@ -182,6 +182,7 @@ npx wrangler secret put PLAYER_MAP
   {"KostkaLosu":"123456789012345678","Zolty_Kot":"234567890123456789","Pan Kot":"345678901234567890"}
   ```
   Gracz spoza mapy jest w przypomnieniu wymieniony z nicku, bez pinga. Zamiast sekretu mapę można trzymać w KV pod kluczem `players` (ten sam format).
+- Pojedynczego gracza można dopisać bez wklejania całego `PLAYER_MAP`: klucz KV `players` w tym samym formacie uzupełnia sekret (i ma pierwszeństwo): `npx wrangler kv key put players --binding STATE --remote --path gracze.json`. Plik zastępuje poprzednią zawartość klucza.
 - `DISCORD_APPLICATION_ID` Worker bierze z samej interakcji; sekret nie przeszkadza, ale do rejestracji komend (krok 8) i tak trzeba go podać lokalnie, bo sekretów Cloudflare nie da się odczytać.
 
 Jeśli wrangler zapyta, czy utworzyć Worker `rngdle-league-bot`, odpowiedz tak.

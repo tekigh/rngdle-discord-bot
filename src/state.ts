@@ -66,13 +66,14 @@ export async function dayLabelFromState(env: Env): Promise<DayLabel | undefined>
   return Object.keys(map).length ? (season, di) => map[`${season}:${di}`] : undefined;
 }
 
-/** rngdle nick → Discord user id, from the PLAYER_MAP secret or the KV key "players" (keys normalized like nicks). */
+/** rngdle nick → Discord user id, from the PLAYER_MAP secret plus the KV key "players" (keys normalized like nicks).
+ *  KV adds or overrides single players, so a new one doesn't need the whole secret pasted again. */
 export async function playerMap(env: Env): Promise<Map<string, string>> {
   let obj: Record<string, string> | null = null;
   try { if (env.PLAYER_MAP) obj = JSON.parse(env.PLAYER_MAP); } catch { console.warn('PLAYER_MAP: niepoprawny JSON'); }
-  if (!obj) obj = await env.STATE.get<Record<string, string>>(KEY_PLAYERS, 'json').catch(() => null);
+  const extra = await env.STATE.get<Record<string, string>>(KEY_PLAYERS, 'json').catch(() => null);
   const m = new Map<string, string>();
-  for (const [nick, id] of Object.entries(obj || {})) if (/^\d{15,22}$/.test(String(id))) m.set(normName(nick), String(id));
+  for (const [nick, id] of [...Object.entries(obj || {}), ...Object.entries(extra || {})]) if (/^\d{15,22}$/.test(String(id))) m.set(normName(nick), String(id));
   return m;
 }
 
