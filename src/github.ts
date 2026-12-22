@@ -63,8 +63,9 @@ export async function putFile(token: string, s: Settings, path: string, text: st
   const r = await fetch(url, { method: 'PUT', headers: { ...headers(token, 'application/vnd.github+json'), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (r.status === 200 || r.status === 201) return true;
   if (r.status === 409 || r.status === 422) return false;
+  const why = String(((await r.json().catch(() => null)) as { message?: string } | null)?.message || '').slice(0, 120);
   throw new GitHubHttpError(r.status, r.status === 403 || r.status === 404
-    ? `GitHub: brak prawa zapisu do ${path} (GITHUB_TOKEN musi mieć „Contents: Read and write”; HTTP ${r.status})`
+    ? `GitHub: brak prawa zapisu do ${path} (GITHUB_TOKEN musi mieć „Contents: Read and write”; HTTP ${r.status}${why ? `, ${why}` : ''})`
     : ghError(r.status, path));
 }
 

@@ -22,11 +22,11 @@ const END_OF_DAY_MIN = 4;
 
 /**
  * KV "poll": today's game day, the rolls seen on rngdle.com (key → EP), nicks rngdle doesn't know, and
- * `unsaved` when the rolls are not in data/league.json yet (the write failed: retried every minute).
+ * `unsaved` when the rolls are not in data/league.json yet (the write failed: retried every minute; `error` = why).
  */
-export interface PollState { day: string; found: Record<string, number>; missing?: string[]; unsaved?: boolean }
+export interface PollState { day: string; found: Record<string, number>; missing?: string[]; unsaved?: boolean; error?: string }
 
-export interface PollReport { checked: number; found: number; wrote: boolean; kv: boolean; problem?: string }
+export interface PollReport { checked: number; found: number; wrote: boolean; kv: boolean; problem?: string; saveFailed?: boolean }
 
 /** rngdle user name of a roster player: config.json "rngdleNames" { "<nick>": "<name on rngdle>" }, else the nick as written in the roster. */
 export function rngdleName(config: LeagueConfig, key: string): string {
@@ -54,6 +54,16 @@ export const syncEnabled = (env: Env): boolean => String(env.RNGDLE_SYNC ?? 'on'
 export async function rolledToday(env: Env, day: string): Promise<Set<string>> {
   const p = (await env.STATE.get(KEY_POLL, 'json').catch(() => null)) as PollState | null;
   return new Set(p && p.day === day ? Object.keys(p.found || {}) : []);
+}
+
+/** One line for the owner's /podglad: does the roll sync work today? Counts only. */
+export async function syncStatus(env: Env, day: string): Promise<string> {
+  if (!syncEnabled(env)) return 'Rolle z rngdle.com: wyłączone (RNGDLE_SYNC).';
+  const p = (await env.STATE.get(KEY_POLL, 'json').catch(() => null)) as PollState | null;
+  if (!p || p.day !== day) return '⚠️ Rolle z rngdle.com: dziś jeszcze nie sprawdzane.';
+  const n = Object.keys(p.found || {}).length;
+  const unknown = p.missing?.length ? ` Nicków nieznanych na rngdle: ${p.missing.length}.` : '';
+  return (p.unsaved ? `⚠️ Rolle z rngdle.com: znalezione ${n}, ale NIE zapisane. ${p.error || ''}` : `✅ Rolle z rngdle.com: znalezione ${n}, zapisane.`) + unknown;
 }
 
 export async function pollRolls(env: Env, s: Settings, nowMs: number): Promise<PollReport> {
@@ -89,8 +99,10 @@ export async function pollRolls(env: Env, s: Settings, nowMs: number): Promise<P
     try {
       report.wrote = await saveBoard(env, s, config, poll.found, today);
       delete poll.unsaved;
+      delete poll.error;
     } catch (e) {
-      report.problem = (e as Error).message;
+      report.problem = poll.error = (e as Error).message;
+      report.saveFailed = true;
     }
   }
   const next = JSON.stringify(poll);

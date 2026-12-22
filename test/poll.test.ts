@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import { resetConfigCache } from '../src/github';
 import { applyBoard, normalizeLeague, recordBoard, serializeLeague } from '../src/leaguewrite';
-import { KEY_POLL, pickBatch, pollRolls, rngdleName, type PollState } from '../src/poll';
+import { KEY_POLL, pickBatch, pollRolls, rngdleName, syncStatus, type PollState } from '../src/poll';
 import { runScheduled } from '../src/scheduler';
 import { settings } from '../src/env';
 import type { LeagueConfig, LeagueData } from '../src/scoring';
@@ -104,6 +104,14 @@ describe('zapis jak w skrypcie (leaguewrite)', () => {
     expect(recordBoard(L, CONFIG, [{ key: 'alfa', ep: 1000 }, { key: 'bravo', ep: 2000 }], 'c')).toBe(false);
     expect(recordBoard(L, CONFIG, [{ key: 'alfa', ep: 3000 }, { key: 'charliex', ep: 500 }], 'b')).toBe(true);
     expect(L.days[1].skipped).toEqual([]);
+  });
+  it('pierwszy roll dnia robi gracz bez rolla wczoraj (albo z tym samym EP): nowy dzień, wczorajszy bez zmian', () => {
+    const day = { date: '2026-12-01', rolls: { alfa: 1000, bravo: 2000 }, skipped: ['charliex'] };
+    for (const board of [[{ key: 'charliex', ep: 500 }], [{ key: 'alfa', ep: 1000 }]]) {
+      const L = normalizeLeague({ season: 1, days: [structuredClone(day)], archive: [] });
+      expect(recordBoard(L, CONFIG, board, '2026-12-02')).toBe(true);
+      expect(L.days).toEqual([day, { date: '2026-12-02', rolls: { [board[0].key]: board[0].ep } }]);
+    }
   });
   it('koniec sezonu: zarchiwizowany z wynikiem, gdy zaczyna się następny dzień (dodatkowe pola archiwum zostają)', () => {
     const L = normalizeLeague({
@@ -208,6 +216,8 @@ describe('odpytywanie rngdle.com (pollRolls)', () => {
     let r;
     for (const m of ['18:50', '18:51', '18:52', '18:53']) r = await pollRolls(e, s(), at(`2026-12-02T${m}:00Z`));
     expect(r!.problem).toMatch(/brak prawa zapisu/);
+    expect(r!.saveFailed).toBe(true);
+    expect(await syncStatus(e, '2026-12-02')).toMatch(/^⚠️ .*znalezione 2, ale NIE zapisane\. GitHub: brak prawa zapisu/);
     expect(pollState()).toMatchObject({ found: { alfa: 12000, bravo: 3000 }, unsaved: true });
     expect(league().days![0].rolls).toEqual({ alfa: 12000 });
     const kvBefore = kvWrites;
@@ -222,5 +232,6 @@ describe('odpytywanie rngdle.com (pollRolls)', () => {
     expect([ok.wrote, ok.problem]).toEqual([true, undefined]);
     expect(league().days![0].rolls).toEqual({ alfa: 12000, bravo: 3000 });
     expect(pollState().unsaved).toBeUndefined();
+    expect(await syncStatus(e, '2026-12-02')).toBe('✅ Rolle z rngdle.com: znalezione 2, zapisane.');
   });
 });

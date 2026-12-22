@@ -25,7 +25,8 @@ export default {
         try {
           const p = await pollRolls(env, settings(env), event.scheduledTime || Date.now());
           if (p.found || p.wrote) console.log('poll', JSON.stringify({ checked: p.checked, found: p.found, wrote: p.wrote }));
-          if (p.problem && p.problem !== lastPollProblem) console.warn(`poll: ${p.problem}`); // once per isolate, no names
+          if (p.saveFailed) console.error(`poll: ${p.problem}`); // every minute: rolls are waiting to be saved
+          else if (p.problem && p.problem !== lastPollProblem) console.warn(`poll: ${p.problem}`); // once per isolate, no names
           lastPollProblem = p.problem ?? null;
         } catch (e) {
           if (!(e instanceof ConfigError)) console.error(`poll: ${(e as Error).message}`);

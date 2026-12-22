@@ -4,7 +4,9 @@ import { deleteOriginal, editOriginal, followUp, verifyDiscordRequest, type Mess
 import { ConfigError, settings, type Env } from './env';
 import { errorEmbed, isErrorMessage, pickSeason } from './format';
 import { loadConfigCached, loadSnapshot } from './github';
+import { gameDayOf } from './gameday';
 import { gimpsonCommand } from './gimpson';
+import { syncStatus } from './poll';
 import { buildPreview } from './preview';
 import { dayLabelFromState, loadState, playerMap } from './state';
 import { allSeasons, allTimeStats } from './alltime';
@@ -78,6 +80,7 @@ async function respondPreview(env: Env, it: Interaction, kind: string): Promise<
     // reads only: GitHub files, KV state, player map. No KV write anywhere on this path.
     const [snap, st, players] = await Promise.all([loadSnapshot(env.GITHUB_TOKEN, s), loadState(env), playerMap(env)]);
     msg = buildPreview({ kind, snap, state: st.raw ? st.state : null, players, nowMs: Date.now(), resetUtcMin: s.resetUtcMin });
+    if (!isErrorMessage(msg)) msg.content = `${msg.content || ''}\n_${await syncStatus(env, gameDayOf(Date.now(), s.resetUtcMin))}_`;
     if (kind === 'podsumowanie' && !isErrorMessage(msg)) {
       const v = pickSeason(snap.config, snap.league);
       const n = typeof v === 'string' ? 0 : v.X.days.length;

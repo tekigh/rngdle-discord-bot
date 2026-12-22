@@ -108,7 +108,11 @@ export function recordBoard(L: League, config: LeagueConfig, board: BoardEntry[]
     return ov.filter((m) => day.rolls[m.key] !== m.ep).length / ov.length >= 0.5 ? 'diff' : 'same';
   };
   let last: Day | null = L.days[L.days.length - 1] ?? null;
-  if (last && rel(last) === 'diff') {
+  // Unlike the userscript, the bot knows the game day of its rolls, and its board can be a single player (who may have
+  // no roll yesterday, so EPs can't tell the days apart). A stored date is never earlier than the day's game day
+  // (the userscript writes the local date, ahead of UTC), so an earlier date always means that day is over.
+  if (last && /^\d{4}-\d{2}-\d{2}$/.test(last.date) && last.date < date) last = null;
+  else if (last && rel(last) === 'diff') {
     if ([...L.days.slice(0, -1), L.prevDay].some((d) => d && rel(d) === 'same')) return changed; // an OLDER day's board
     last = null;
   }
